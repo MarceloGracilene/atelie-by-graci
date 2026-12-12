@@ -980,7 +980,7 @@ function calcularSaiaBalao(m) {
 
   // Peça 1: Pala Anatômica (Frente e Costas - Cortar 2x Tecido + 2x Entretela)
   const pala = criarPecaSaia({
-    nome: "1. PALA ANATÔMICA (2x Tecido + 2x Entretela)",
+    nome: "1. PALA (2x + Entretela)",
     x: 20,
     y: 25,
     largQuad: quadril / 4 + 5,
