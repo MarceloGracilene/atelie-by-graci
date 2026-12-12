@@ -320,6 +320,23 @@
               💾 Salvar Molde no PostgreSQL
             </button>
           </form>
+
+          <hr
+            style="border: 0; border-top: 1px solid #e2e8f0; margin: 20px 0"
+          />
+          <h4 style="margin-bottom: 10px; color: #334155">
+            Moldes Cadastrados no Catálogo
+          </h4>
+          <div
+            id="lista-moldes-admin"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              max-height: 320px;
+              overflow-y: auto;
+            "
+          ></div>
         </div>
 
         <!-- 3. Gerenciar Costureiras Cadastradas -->
@@ -357,6 +374,7 @@
           adminConteudo.style.display = "block";
           carregarResumo();
           carregarUsuarios();
+          carregarMoldesAdmin();
         } else {
           alert("❌ Usuário ou senha de administrador incorretos!");
         }
@@ -413,6 +431,64 @@
           sel.appendChild(opt);
         });
       }
+      let listaMoldesCache = [];
+
+      async function carregarMoldesAdmin() {
+        const res = await fetch("/api/moldes");
+        listaMoldesCache = await res.json();
+        const box = document.getElementById("lista-moldes-admin");
+        box.innerHTML = "";
+
+        listaMoldesCache.forEach((m) => {
+          const div = document.createElement("div");
+          div.style.cssText =
+            "display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;";
+          div.innerHTML = `
+          <div>
+            <strong>${m.nome}</strong> <span style="font-size:0.75rem; color:#be185d; font-weight:700;">[${m.codigo}]</span><br>
+            <small style="color:#64748b;">Categoria: ${m.categoria_nome || "Geral"} • Motor: ${m.arquivo_motor}</small>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-secondary" onclick="editarMolde(${m.id})">✏️ Editar</button>
+            <button type="button" class="btn-secondary" style="color:#dc2626;" onclick="excluirMolde(${m.id}, '${m.nome}')">🗑️</button>
+          </div>
+        `;
+          box.appendChild(div);
+        });
+      }
+
+      window.editarMolde = (id) => {
+        const m = listaMoldesCache.find((item) => item.id === id);
+        if (!m) return;
+        document.getElementById("molde-cat").value = m.categoria_id;
+        document.getElementById("molde-codigo").value = m.codigo;
+        document.getElementById("molde-nome").value = m.nome;
+        document.getElementById("molde-motor").value = m.arquivo_motor;
+
+        listaCheck.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
+          chk.checked = (m.campos || []).includes(chk.value);
+        });
+
+        document
+          .getElementById("form-novo-molde")
+          .scrollIntoView({ behavior: "smooth" });
+      };
+
+      window.excluirMolde = async (id, nome) => {
+        if (!confirm(`Tem certeza que deseja excluir o molde "${nome}"?`))
+          return;
+        const res = await fetch(`/api/admin/moldes/${id}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ senha: senhaValidada }),
+        });
+        if (res.ok) {
+          carregarResumo();
+          carregarMoldesAdmin();
+        } else {
+          alert("Erro ao excluir molde.");
+        }
+      };
 
       async function carregarUsuarios() {
         const res = await fetch("/api/admin/usuarios");
@@ -498,6 +574,7 @@
             );
             e.target.reset();
             carregarResumo();
+            carregarMoldesAdmin();
           } else {
             const err = await res.json();
             alert("❌ " + err.erro);
