@@ -328,6 +328,7 @@ function desenharNoSVG(pecas, grades = []) {
     lAux.setAttribute("stroke-dasharray", "5,5");
     grupo.appendChild(lAux);
 
+    // 5. Sentido do Fio do Tecido (com pontas de seta e rótulo "FIO")
     const lFio = document.createElementNS(SVG_NS, "line");
     lFio.setAttribute("x1", peca.linhaFio.x);
     lFio.setAttribute("y1", peca.linhaFio.y1);
@@ -337,6 +338,32 @@ function desenharNoSVG(pecas, grades = []) {
     lFio.setAttribute("stroke-width", "1.5");
     grupo.appendChild(lFio);
 
+    const setaSup = document.createElementNS(SVG_NS, "polygon");
+    setaSup.setAttribute(
+      "points",
+      `${peca.linhaFio.x},${peca.linhaFio.y1 - 4} ${peca.linhaFio.x - 4},${peca.linhaFio.y1 + 5} ${peca.linhaFio.x + 4},${peca.linhaFio.y1 + 5}`,
+    );
+    setaSup.setAttribute("fill", "#0284c7");
+    grupo.appendChild(setaSup);
+
+    const setaInf = document.createElementNS(SVG_NS, "polygon");
+    setaInf.setAttribute(
+      "points",
+      `${peca.linhaFio.x},${peca.linhaFio.y2 + 4} ${peca.linhaFio.x - 4},${peca.linhaFio.y2 - 5} ${peca.linhaFio.x + 4},${peca.linhaFio.y2 - 5}`,
+    );
+    setaInf.setAttribute("fill", "#0284c7");
+    grupo.appendChild(setaInf);
+
+    const txtFio = document.createElementNS(SVG_NS, "text");
+    txtFio.setAttribute("x", peca.linhaFio.x + 6);
+    txtFio.setAttribute("y", peca.linhaFio.y1 + 25);
+    txtFio.setAttribute("font-size", "9");
+    txtFio.setAttribute("font-weight", "bold");
+    txtFio.setAttribute("fill", "#0284c7");
+    txtFio.textContent = "FIO";
+    grupo.appendChild(txtFio);
+
+    // 6. Rótulo da Peça
     const texto = document.createElementNS(SVG_NS, "text");
     texto.setAttribute("x", peca.labelPos.x);
     texto.setAttribute("y", peca.labelPos.y);
@@ -350,8 +377,62 @@ function desenharNoSVG(pecas, grades = []) {
     layerMoldes.appendChild(grupo);
   });
 
+  // 7. Quadro de Legenda Técnica (sai na tela e no PDF A4)
+  desenharLegendaTecnica();
+
   // Desenha os pontos editáveis se o Modo Edição estiver ativo
   editor.renderizarAlcas(layerMoldes, SVG_NS);
+}
+
+function desenharLegendaTecnica() {
+  const bbox = layerMoldes.getBBox();
+  if (!bbox || bbox.width === 0) return;
+
+  const legX = bbox.x;
+  const legY = bbox.y + bbox.height + 25;
+
+  const gLeg = document.createElementNS(SVG_NS, "g");
+
+  const fundo = document.createElementNS(SVG_NS, "rect");
+  fundo.setAttribute("x", legX);
+  fundo.setAttribute("y", legY);
+  fundo.setAttribute("width", "430");
+  fundo.setAttribute("height", "58");
+  fundo.setAttribute("rx", "6");
+  fundo.setAttribute("fill", "#f8fafc");
+  fundo.setAttribute("stroke", "#cbd5e1");
+  fundo.setAttribute("stroke-width", "1");
+  gLeg.appendChild(fundo);
+
+  const itens = [
+    {
+      cor: "#be185d",
+      texto:
+        "━━ Linha Contínua Rosa: Costura (Linha líquida) + Pences internas",
+    },
+    {
+      cor: "#f43f5e",
+      texto:
+        "█ Faixa Externa Clara: Margem de Costura (Onde cortar com a tesoura)",
+    },
+    {
+      cor: "#0284c7",
+      texto: "↕ Linha Azul (FIO): Sentido do Fio do Tecido (Paralelo à ourela)",
+    },
+  ];
+
+  itens.forEach((item, i) => {
+    const t = document.createElementNS(SVG_NS, "text");
+    t.setAttribute("x", legX + 12);
+    t.setAttribute("y", legY + 18 + i * 15);
+    t.setAttribute("font-size", "10");
+    t.setAttribute("font-weight", "600");
+    t.setAttribute("fill", item.cor);
+    t.textContent = item.texto;
+    gLeg.appendChild(t);
+  });
+
+  layerMoldes.appendChild(gLeg);
 }
 
 // Botão Modo Edição
