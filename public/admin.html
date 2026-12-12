@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Painel Admin — Ateliê by Graci</title>
+    <link rel="icon" type="image/jpeg" href="images/logo.jpg" />
     <link rel="stylesheet" href="css/style.css" />
     <style>
       body {
@@ -56,65 +57,61 @@
         gap: 6px;
         font-weight: 500;
       }
+
+      /* Tela de Bloqueio Administrativo */
+      .lock-screen {
+        position: fixed;
+        inset: 0;
+        background: #fdf2f8;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+      }
+      .lock-card {
+        background: #fff;
+        width: 100%;
+        max-width: 380px;
+        padding: 28px;
+        border-radius: 16px;
+        border: 1.5px solid #fbcfe8;
+        box-shadow: 0 12px 30px rgba(190, 24, 93, 0.12);
+      }
     </style>
   </head>
   <body>
-    <header class="topbar">
-      <div class="logo-brand">
-        <span class="brand-icon">⚙️</span>
-        <div class="brand-text">
-          <strong>Ateliê <span>by Graci</span></strong>
-          <small>PAINEL ADMINISTRATIVO • CATÁLOGO</small>
-        </div>
-      </div>
-      <a href="index.html" class="btn-secondary" style="text-decoration: none"
-        >← Voltar ao App</a
-      >
-    </header>
-
-    <main class="admin-container">
-      <!-- Indicadores do Negócio -->
-      <div class="stats">
-        <div class="stat-box">
-          <strong id="stat-moldes">0</strong><span>Moldes Ativos</span>
-        </div>
-        <div class="stat-box">
-          <strong id="stat-cats">0</strong><span>Categorias</span>
-        </div>
-        <div class="stat-box">
-          <strong id="stat-clientes">0</strong><span>Clientes Salvas</span>
-        </div>
-      </div>
-
-      <!-- Senha de Segurança -->
-      <div class="card">
-        <div class="form-group" style="margin-bottom: 0">
-          <label for="admin-senha"
-            >🔑 Senha de Administrador (padrão: graci2026)</label
-          >
-          <input
-            type="password"
-            id="admin-senha"
-            value="graci2026"
+    <!-- TELA DE BLOQUEIO (Só libera após validar usuário e senha no servidor) -->
+    <div id="admin-lock" class="lock-screen">
+      <div class="lock-card">
+        <div
+          class="logo-brand"
+          style="justify-content: center; margin-bottom: 20px"
+        >
+          <img
+            src="images/logo.jpg"
+            alt="Ateliê by Graci"
             style="
-              padding: 10px;
-              border: 1px solid var(--border);
-              border-radius: 8px;
+              width: 44px;
+              height: 44px;
+              object-fit: cover;
+              border-radius: 10px;
+              border: 1.5px solid #fbcfe8;
             "
           />
+          <div class="brand-text">
+            <strong>Ateliê <span>by Graci</span></strong>
+            <small>ÁREA RESTRITA • ADMINISTRAÇÃO</small>
+          </div>
         </div>
-      </div>
 
-      <!-- Cadastrar Nova Categoria -->
-      <div class="card">
-        <h3 style="margin-bottom: 12px">1. Criar Nova Categoria</h3>
-        <form id="form-cat" class="grid-2">
+        <form id="form-admin-login">
           <div class="form-group">
-            <label>Nome da Categoria</label>
+            <label>Usuário Administrador</label>
             <input
               type="text"
-              id="cat-nome"
-              placeholder="Ex: Moda Praia / Biquínis"
+              id="lock-user"
+              placeholder="graci"
               required
               style="
                 padding: 10px;
@@ -124,11 +121,12 @@
             />
           </div>
           <div class="form-group">
-            <label>Ícone (Emoji)</label>
+            <label>Senha de Acesso</label>
             <input
-              type="text"
-              id="cat-icone"
-              value="👙"
+              type="password"
+              id="lock-pass"
+              placeholder="••••••••"
+              required
               style="
                 padding: 10px;
                 border: 1px solid var(--border);
@@ -136,95 +134,256 @@
               "
             />
           </div>
-          <button type="submit" class="btn-primary" style="grid-column: span 2">
-            ➕ Adicionar Categoria
-          </button>
-        </form>
-      </div>
-
-      <!-- Cadastrar Novo Molde no Catálogo -->
-      <div class="card">
-        <h3 style="margin-bottom: 12px">2. Cadastrar Novo Molde no Catálogo</h3>
-        <form id="form-novo-molde">
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Categoria</label>
-              <select id="molde-cat" required></select>
-            </div>
-            <div class="form-group">
-              <label>Código Único</label>
-              <input
-                type="text"
-                id="molde-codigo"
-                placeholder="Ex: VEST-03"
-                required
-                style="
-                  padding: 10px;
-                  border: 1px solid var(--border);
-                  border-radius: 8px;
-                "
-              />
-            </div>
-            <div class="form-group">
-              <label>Nome do Molde (como a costureira verá)</label>
-              <input
-                type="text"
-                id="molde-nome"
-                placeholder="Ex: Vestido Midi Evasê"
-                required
-                style="
-                  padding: 10px;
-                  border: 1px solid var(--border);
-                  border-radius: 8px;
-                "
-              />
-            </div>
-            <div class="form-group">
-              <label>Base Geométrica do Motor</label>
-              <select id="molde-motor">
-                <option value="saia">Base de Saia (Reta / Evasê)</option>
-                <option value="saia_gode">Base de Saia Godê</option>
-                <option value="corpete">Base de Blusa / Corpo</option>
-                <option value="vestido_tubinho">
-                  Base de Vestido Ajustado
-                </option>
-                <option value="vestido_evase">Base de Vestido Evasê</option>
-                <option value="calca">Base de Calça</option>
-                <option value="short">Base de Short / Bermuda</option>
-                <option value="manga">Base de Manga Longa</option>
-                <option value="manga_curta">Base de Manga Curta</option>
-                <option value="manga_bufante">Base de Manga Bufante</option>
-                <option value="gola_esporte">Base de Gola</option>
-                <option value="blusa_infantil">Base Infantil</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label
-              >Selecione as Medidas que este molde vai pedir à
-              costureira:</label
-            >
-            <div id="lista-campos-check" class="campos-check"></div>
-          </div>
-
           <button type="submit" class="btn-primary">
-            💾 Salvar Molde no PostgreSQL
+            🔐 Desbloquear Painel
           </button>
         </form>
+        <div style="text-align: center; margin-top: 14px">
+          <a
+            href="index.html"
+            style="
+              font-size: 0.82rem;
+              color: var(--text-muted);
+              text-decoration: none;
+            "
+            >← Voltar para o Aplicativo</a
+          >
+        </div>
       </div>
-      <!-- Gerenciar Costureiras Cadastradas -->
-      <div class="card">
-        <h3 style="margin-bottom: 12px">3. Costureiras Cadastradas e Planos</h3>
-        <div
-          id="lista-usuarios"
-          style="display: flex; flex-direction: column; gap: 8px"
-        ></div>
-      </div>
-    </main>
+    </div>
+
+    <!-- CONTEÚDO DO PAINEL (Inicia oculto até desbloquear) -->
+    <div id="admin-conteudo" style="display: none">
+      <header class="topbar">
+        <div class="logo-brand">
+          <img
+            src="images/logo.jpg"
+            alt="Ateliê by Graci"
+            style="
+              width: 40px;
+              height: 40px;
+              object-fit: cover;
+              border-radius: 10px;
+              border: 1.5px solid #fbcfe8;
+            "
+          />
+          <div class="brand-text">
+            <strong>Ateliê <span>by Graci</span></strong>
+            <small>PAINEL ADMINISTRATIVO • CATÁLOGO</small>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a
+            href="index.html"
+            class="btn-secondary"
+            style="text-decoration: none"
+            >← Voltar ao App</a
+          >
+          <button
+            id="btn-admin-sair"
+            class="btn-secondary"
+            style="color: #be185d"
+          >
+            🔒 Bloquear
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-container">
+        <!-- Indicadores do Negócio -->
+        <div class="stats">
+          <div class="stat-box">
+            <strong id="stat-moldes">0</strong><span>Moldes Ativos</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-cats">0</strong><span>Categorias</span>
+          </div>
+          <div class="stat-box">
+            <strong id="stat-clientes">0</strong><span>Clientes Salvas</span>
+          </div>
+        </div>
+
+        <!-- 1. Criar Nova Categoria -->
+        <div class="card">
+          <h3 style="margin-bottom: 12px">1. Criar Nova Categoria</h3>
+          <form id="form-cat" class="grid-2">
+            <div class="form-group">
+              <label>Nome da Categoria</label>
+              <input
+                type="text"
+                id="cat-nome"
+                placeholder="Ex: Moda Praia / Biquínis"
+                required
+                style="
+                  padding: 10px;
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                "
+              />
+            </div>
+            <div class="form-group">
+              <label>Ícone (Emoji)</label>
+              <input
+                type="text"
+                id="cat-icone"
+                value="✂️"
+                style="
+                  padding: 10px;
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                "
+              />
+            </div>
+            <button
+              type="submit"
+              class="btn-primary"
+              style="grid-column: span 2"
+            >
+              ➕ Adicionar Categoria
+            </button>
+          </form>
+        </div>
+
+        <!-- 2. Cadastrar Novo Molde no Catálogo -->
+        <div class="card">
+          <h3 style="margin-bottom: 12px">
+            2. Cadastrar Novo Molde no Catálogo
+          </h3>
+          <form id="form-novo-molde">
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Categoria</label>
+                <select id="molde-cat" required></select>
+              </div>
+              <div class="form-group">
+                <label>Código Único</label>
+                <input
+                  type="text"
+                  id="molde-codigo"
+                  placeholder="Ex: VEST-03"
+                  required
+                  style="
+                    padding: 10px;
+                    border: 1px solid var(--border);
+                    border-radius: 8px;
+                  "
+                />
+              </div>
+              <div class="form-group">
+                <label>Nome do Molde (como a costureira verá)</label>
+                <input
+                  type="text"
+                  id="molde-nome"
+                  placeholder="Ex: Vestido Midi Evasê"
+                  required
+                  style="
+                    padding: 10px;
+                    border: 1px solid var(--border);
+                    border-radius: 8px;
+                  "
+                />
+              </div>
+              <div class="form-group">
+                <label>Base Geométrica do Motor</label>
+                <select id="molde-motor">
+                  <option value="saia">Base de Saia (Reta / Evasê)</option>
+                  <option value="saia_gode">Base de Saia Godê</option>
+                  <option value="saia_lapis">Base de Saia Lápis</option>
+                  <option value="corpete">Base de Blusa / Corpo</option>
+                  <option value="vestido_tubinho">
+                    Base de Vestido Ajustado
+                  </option>
+                  <option value="vestido_evase">Base de Vestido Evasê</option>
+                  <option value="calca">Base de Calça</option>
+                  <option value="short">Base de Short / Bermuda</option>
+                  <option value="manga">Base de Manga Longa</option>
+                  <option value="manga_curta">Base de Manga Curta</option>
+                  <option value="manga_bufante">Base de Manga Bufante</option>
+                  <option value="gola_esporte">Base de Gola</option>
+                  <option value="blusa_infantil">Base Infantil</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label
+                >Selecione as Medidas que este molde vai pedir à
+                costureira:</label
+              >
+              <div id="lista-campos-check" class="campos-check"></div>
+            </div>
+
+            <button type="submit" class="btn-primary">
+              💾 Salvar Molde no PostgreSQL
+            </button>
+          </form>
+        </div>
+
+        <!-- 3. Gerenciar Costureiras Cadastradas -->
+        <div class="card">
+          <h3 style="margin-bottom: 12px">
+            3. Costureiras Cadastradas e Planos
+          </h3>
+          <div
+            id="lista-usuarios"
+            style="display: flex; flex-direction: column; gap: 8px"
+          ></div>
+        </div>
+      </main>
+    </div>
 
     <script type="module">
       import { LABELS_CAMPOS } from "./js/engine.js";
+
+      let senhaValidada = sessionStorage.getItem("atelie_admin_pass") || "";
+
+      const lockScreen = document.getElementById("admin-lock");
+      const adminConteudo = document.getElementById("admin-conteudo");
+
+      async function verificarAcesso(usuario, senha) {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, senha }),
+        });
+        if (res.ok) {
+          senhaValidada = senha;
+          sessionStorage.setItem("atelie_admin_pass", senha);
+          sessionStorage.setItem("atelie_admin_user", usuario);
+          lockScreen.style.display = "none";
+          adminConteudo.style.display = "block";
+          carregarResumo();
+          carregarUsuarios();
+        } else {
+          alert("❌ Usuário ou senha de administrador incorretos!");
+        }
+      }
+
+      // Se já desbloqueou nesta aba, mantém aberto
+      if (senhaValidada) {
+        verificarAcesso(
+          sessionStorage.getItem("atelie_admin_user") || "graci",
+          senhaValidada,
+        );
+      }
+
+      document
+        .getElementById("form-admin-login")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+          verificarAcesso(
+            document.getElementById("lock-user").value.trim(),
+            document.getElementById("lock-pass").value,
+          );
+        });
+
+      document
+        .getElementById("btn-admin-sair")
+        .addEventListener("click", () => {
+          sessionStorage.removeItem("atelie_admin_pass");
+          sessionStorage.removeItem("atelie_admin_user");
+          window.location.reload();
+        });
 
       const listaCheck = document.getElementById("lista-campos-check");
       Object.entries(LABELS_CAMPOS).forEach(([key, info]) => {
@@ -252,6 +411,39 @@
         });
       }
 
+      async function carregarUsuarios() {
+        const res = await fetch("/api/admin/usuarios");
+        const users = await res.json();
+        const box = document.getElementById("lista-usuarios");
+        box.innerHTML = "";
+        users.forEach((u) => {
+          const div = document.createElement("div");
+          div.style.cssText =
+            "display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #e2e8f0; border-radius:8px;";
+          const pro = u.plano === "pro";
+          div.innerHTML = `
+          <div>
+            <strong>${u.nome}</strong> <span style="font-size:0.75rem; padding:2px 6px; border-radius:4px; background:${pro ? "#dcfce7" : "#f1f5f9"}; color:${pro ? "#166534" : "#475569"}; font-weight:700;">${u.plano.toUpperCase()}</span><br>
+            <small style="color:#64748b;">${u.telefone || u.email}</small>
+          </div>
+          <button class="btn-secondary" onclick="alterarPlano(${u.id}, '${pro ? "gratis" : "pro"}')">
+            ${pro ? "Rebaixar p/ Grátis" : "👑 Ativar PRO"}
+          </button>
+        `;
+          box.appendChild(div);
+        });
+      }
+
+      window.alterarPlano = async (usuario_id, plano) => {
+        const res = await fetch("/api/admin/usuarios/plano", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ senha: senhaValidada, usuario_id, plano }),
+        });
+        if (res.ok) carregarUsuarios();
+        else alert("Sessão expirada.");
+      };
+
       document
         .getElementById("form-cat")
         .addEventListener("submit", async (e) => {
@@ -260,7 +452,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              senha: document.getElementById("admin-senha").value,
+              senha: senhaValidada,
               nome: document.getElementById("cat-nome").value,
               icone: document.getElementById("cat-icone").value,
             }),
@@ -289,7 +481,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              senha: document.getElementById("admin-senha").value,
+              senha: senhaValidada,
               categoria_id: document.getElementById("molde-cat").value,
               codigo: document.getElementById("molde-codigo").value,
               nome: document.getElementById("molde-nome").value,
@@ -308,45 +500,6 @@
             alert("❌ " + err.erro);
           }
         });
-      async function carregarUsuarios() {
-        const res = await fetch("/api/admin/usuarios");
-        const users = await res.json();
-        const box = document.getElementById("lista-usuarios");
-        box.innerHTML = "";
-        users.forEach((u) => {
-          const div = document.createElement("div");
-          div.style.cssText =
-            "display:flex; justify-content:space-between; align-items:center; padding:10px; border:1px solid #e2e8f0; border-radius:8px;";
-          const pro = u.plano === "pro";
-          div.innerHTML = `
-          <div>
-            <strong>${u.nome}</strong> <span style="font-size:0.75rem; padding:2px 6px; border-radius:4px; background:${pro ? "#dcfce7" : "#f1f5f9"}; color:${pro ? "#166534" : "#475569"}; font-weight:700;">${u.plano.toUpperCase()}</span><br>
-            <small style="color:#64748b;">${u.email}</small>
-          </div>
-          <button class="btn-secondary" onclick="alterarPlano(${u.id}, '${pro ? "gratis" : "pro"}')">
-            ${pro ? "Rebaixar p/ Grátis" : "👑 Ativar PRO"}
-          </button>
-        `;
-          box.appendChild(div);
-        });
-      }
-
-      window.alterarPlano = async (usuario_id, plano) => {
-        const res = await fetch("/api/admin/usuarios/plano", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            senha: document.getElementById("admin-senha").value,
-            usuario_id,
-            plano,
-          }),
-        });
-        if (res.ok) carregarUsuarios();
-        else alert("Senha de administrador incorreta.");
-      };
-
-      carregarUsuarios();
-      carregarResumo();
     </script>
   </body>
 </html>
