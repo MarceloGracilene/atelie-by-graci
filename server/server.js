@@ -100,24 +100,44 @@ app.post("/api/admin/categorias", async (req, res) => {
   }
 });
 
-// 5. Cadastrar novo molde no catálogo do PostgreSQL
+// 5. Cadastrar ou atualizar molde no catálogo do PostgreSQL
 app.post("/api/admin/moldes", async (req, res) => {
   const { senha, categoria_id, codigo, nome, arquivo_motor, campos } = req.body;
   if (senha !== SENHA_ADMIN)
     return res.status(401).json({ erro: "Senha de administrador incorreta." });
   try {
     const result = await pool.query(
-      `INSERT INTO moldes (categoria_id, codigo, nome, arquivo_motor, campos)
-       VALUES ($1, $2, $3, $4, $5::jsonb) RETURNING *`,
+      `INSERT INTO moldes (categoria_id, codigo, nome, arquivo_motor, campos, ativo)
+       VALUES ($1, $2, $3, $4, $5::jsonb, TRUE)
+       ON CONFLICT (codigo) DO UPDATE SET
+         categoria_id = EXCLUDED.categoria_id,
+         nome = EXCLUDED.nome,
+         arquivo_motor = EXCLUDED.arquivo_motor,
+         campos = EXCLUDED.campos,
+         ativo = TRUE
+       RETURNING *`,
       [
         categoria_id,
-        codigo.toUpperCase(),
-        nome,
+        codigo.trim().toUpperCase(),
+        nome.trim(),
         arquivo_motor,
         JSON.stringify(campos),
       ],
     );
     res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// 5B. Excluir molde do catálogo
+app.delete("/api/admin/moldes/:id", async (req, res) => {
+  const { senha } = req.body;
+  if (senha !== SENHA_ADMIN)
+    return res.status(401).json({ erro: "Senha de administrador incorreta." });
+  try {
+    await pool.query("DELETE FROM moldes WHERE id = $1", [req.params.id]);
+    res.json({ sucesso: true });
   } catch (err) {
     res.status(500).json({ erro: err.message });
   }
