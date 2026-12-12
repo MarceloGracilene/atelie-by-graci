@@ -365,3 +365,47 @@ body {
 body.modo-regua-ativo .btn-help {
   display: inline-flex;
 }
+/* Logo Vetorial Interativa — Ateliê by Graci */
+.brand-logo-svg {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 100%);
+  border: 1.5px solid #fbcfe8;
+  border-radius: 12px;
+  padding: 5px;
+  cursor: pointer;
+  overflow: visible;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.logo-brand:hover .brand-logo-svg,
+.brand-logo-svg:active {
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(190, 24, 93, 0.18);
+}
+
+.brand-logo-svg .lamina-sup,
+.brand-logo-svg .lamina-inf {
+  transform-origin: 20px 20px;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.logo-brand:hover .lamina-sup {
+  transform: rotate(-14deg);
+}
+
+.logo-brand:hover .lamina-inf {
+  transform: rotate(14deg);
+}
+
+.brand-logo-svg .linha-costura {
+  stroke-dasharray: 42;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.logo-brand:hover .linha-costura {
+  stroke-dashoffset: 84;
+}
