@@ -1,0 +1,15 @@
+{
+  "name": "Ateliê by Graci — Modelagem CAD",
+  "short_name": "Ateliê Graci",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#be185d",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

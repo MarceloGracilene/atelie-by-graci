@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Ateliê by Graci — Modelagem Sob Medida</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="logo-brand">
+        <span class="brand-icon">✂️</span>
+        <div class="brand-text">
+          <strong>Ateliê <span>by Graci</span></strong>
+          <small>EDIÇÃO SURREAL • CAD SOB MEDIDA</small>
+        </div>
+      </div>
+
+      <div class="top-actions" style="display: flex; gap: 8px">
+        <button
+          id="btn-export-pdf"
+          class="btn-secondary"
+          title="Baixar PDF fatiado em A4"
+        >
+          🖨️ PDF (A4)
+        </button>
+        <button
+          id="btn-export-svg"
+          class="btn-secondary"
+          title="Baixar vetor para Plotter"
+        >
+          📐 SVG
+        </button>
+        <button id="btn-reset-view" class="btn-secondary" title="Centralizar">
+          🎯
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Painel de Medidas -->
+      <aside id="panel-medidas" class="panel active">
+        <h2>Medidas da Cliente</h2>
+        <p class="subtitle">Insira os valores em centímetros (cm)</p>
+        <div
+          class="cliente-box"
+          style="
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+          "
+        >
+          <label
+            style="
+              font-size: 0.8rem;
+              font-weight: 700;
+              display: block;
+              margin-bottom: 6px;
+            "
+            >👤 Cliente (Banco PostgreSQL)</label
+          >
+          <div style="display: flex; gap: 6px; margin-bottom: 8px">
+            <select
+              id="select-cliente"
+              style="
+                flex: 1;
+                padding: 8px;
+                border-radius: 6px;
+                border: 1px solid #cbd5e1;
+              "
+            >
+              <option value="">-- Nova Cliente / Avulsa --</option>
+            </select>
+            <button
+              type="button"
+              id="btn-salvar-cliente"
+              class="btn-secondary"
+              title="Salvar medidas no banco"
+            >
+              💾 Salvar
+            </button>
+          </div>
+          <input
+            type="text"
+            id="cliente-nome"
+            placeholder="Nome da cliente para salvar..."
+            style="
+              width: 100%;
+              padding: 8px;
+              border-radius: 6px;
+              border: 1px solid #cbd5e1;
+              font-size: 0.85rem;
+            "
+          />
+        </div>
+
+        <form id="form-molde">
+          <div class="form-group">
+            <label for="base-tipo">Base de Modelagem</label>
+            <select id="base-tipo"></select>
+          </div>
+
+          <!-- Campos gerados automaticamente conforme o molde escolhido -->
+          <div id="campos-dinamicos" class="grid-2"></div>
+
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="margem-costura" checked />
+            <label for="margem-costura"
+              >Incluir margem de costura (1,5 cm)</label
+            >
+          </div>
+
+          <button type="submit" class="btn-primary">
+            ✨ Gerar Molde Agora
+          </button>
+        </form>
+
+        <div class="info-card">
+          <strong>Resumo Técnico:</strong>
+          <p id="resumo-calculo">Aguardando geração...</p>
+        </div>
+      </aside>
+
+      <!-- Mesa CAD -->
+      <section id="panel-cad" class="cad-area">
+        <div class="cad-toolbar">
+          <button
+            id="toggle-edit"
+            class="tool-btn"
+            title="Arrastar pontos do molde"
+          >
+            ✏️ Editar Pontos
+          </button>
+          <button id="zoom-out" class="tool-btn">➖</button>
+          <span id="zoom-level">100%</span>
+          <button id="zoom-in" class="tool-btn">➕</button>
+          <button id="toggle-grade" class="tool-btn active">📏 Grade</button>
+        </div>
+
+        <div id="svg-wrapper" class="svg-wrapper">
+          <svg
+            id="cad-svg"
+            width="100%"
+            height="100%"
+            viewBox="-50 -50 700 800"
+          >
+            <defs>
+              <pattern
+                id="grid-1cm"
+                width="10"
+                height="10"
+                patternUnits="userSpaceOnUse"
+              >
+                <path
+                  d="M 10 0 L 0 0 0 10"
+                  fill="none"
+                  stroke="#e2e8f0"
+                  stroke-width="0.4"
+                />
+              </pattern>
+              <pattern
+                id="grid-5cm"
+                width="50"
+                height="50"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect width="50" height="50" fill="url(#grid-1cm)" />
+                <path
+                  d="M 50 0 L 0 0 0 50"
+                  fill="none"
+                  stroke="#cbd5e1"
+                  stroke-width="0.9"
+                />
+              </pattern>
+            </defs>
+            <rect
+              id="cad-grid"
+              x="-2000"
+              y="-2000"
+              width="5000"
+              height="5000"
+              fill="url(#grid-5cm)"
+            />
+            <g id="layer-moldes"></g>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+    <nav class="mobile-nav">
+      <button class="nav-btn active" data-target="panel-medidas">
+        📐 Medidas
+      </button>
+      <button class="nav-btn" data-target="panel-cad">✂️ Ver Molde</button>
+    </nav>
+
+    <script src="https://cloudflare.com"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
