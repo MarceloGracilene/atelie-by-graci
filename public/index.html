@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <script>
+      if (!localStorage.getItem("atelie_usuario")) {
+        window.location.replace("/login.html");
+      }
+    </script>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
