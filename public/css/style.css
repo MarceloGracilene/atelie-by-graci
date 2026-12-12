@@ -293,3 +293,75 @@ body {
   r: 10;
   fill: #be185d;
 }
+/* Correção de largura dos inputs na grade */
+.grid-2 > .form-group {
+  min-width: 0;
+}
+
+.form-group input[type="number"],
+.form-group select {
+  width: 100%;
+  min-width: 0;
+}
+/* Guia de Medidas (Modal/Balão) */
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-help {
+  background: #fce7f3;
+  color: var(--primary);
+  border: 1px solid #fbcfe8;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.guia-box {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.guia-box.ativo {
+  display: block;
+}
+
+/* Fita Métrica na Tela */
+.regua-badge {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1e293b;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 6;
+  display: none;
+}
+/* Mostra os botões "?" apenas quando a Fita Métrica estiver ativa */
+.btn-help {
+  display: none;
+}
+
+body.modo-regua-ativo .btn-help {
+  display: inline-flex;
+}

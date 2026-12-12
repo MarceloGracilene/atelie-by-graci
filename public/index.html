@@ -37,6 +37,14 @@
         <button id="btn-reset-view" class="btn-secondary" title="Centralizar">
           🎯
         </button>
+        <button
+          id="btn-sair"
+          class="btn-secondary"
+          title="Sair da conta"
+          style="color: #be185d"
+        >
+          🚪 Sair
+        </button>
       </div>
     </header>
 
@@ -100,11 +108,18 @@
 
         <form id="form-molde">
           <div class="form-group">
-            <label for="base-tipo">Base de Modelagem</label>
+            <label for="categoria-tipo">Categoria</label>
+            <select id="categoria-tipo"></select>
+          </div>
+
+          <div class="form-group">
+            <label for="base-tipo">Molde</label>
             <select id="base-tipo"></select>
           </div>
 
           <!-- Campos gerados automaticamente conforme o molde escolhido -->
+          <div id="guia-medida-box" class="guia-box"></div>
+
           <div id="campos-dinamicos" class="grid-2"></div>
 
           <div class="form-group checkbox-group">
@@ -114,14 +129,36 @@
             >
           </div>
 
+          <div class="form-group checkbox-group" style="margin-top: -6px">
+            <input type="checkbox" id="ativar-gradacao" />
+            <label for="ativar-gradacao"
+              >🌈 Gerar Grade Completa (P, M, G, GG)</label
+            >
+          </div>
+
           <button type="submit" class="btn-primary">
             ✨ Gerar Molde Agora
           </button>
         </form>
 
         <div class="info-card">
-          <strong>Resumo Técnico:</strong>
+          <strong>📏 Resumo Técnico:</strong>
           <p id="resumo-calculo">Aguardando geração...</p>
+          <hr style="border: 0; border-top: 1px solid #fbcfe8; margin: 8px 0" />
+          <strong>🧵 Consumo Estimado de Tecido:</strong>
+          <p id="consumo-tecido" style="color: #9d174d; font-weight: 700">
+            Calculando metragem...
+          </p>
+        </div>
+
+        <div class="info-card">
+          <strong>📏 Resumo Técnico:</strong>
+          <p id="resumo-calculo">Aguardando geração...</p>
+          <hr style="border: 0; border-top: 1px solid #fbcfe8; margin: 8px 0" />
+          <strong>🧵 Consumo Estimado de Tecido:</strong>
+          <p id="consumo-tecido" style="color: #9d174d; font-weight: 700">
+            Calculando metragem...
+          </p>
         </div>
       </aside>
 
@@ -135,6 +172,14 @@
           >
             ✏️ Editar Pontos
           </button>
+          <button
+            id="toggle-regua"
+            class="tool-btn"
+            title="Medir distância entre 2 pontos"
+          >
+            📏 Fita Métrica
+          </button>
+
           <button id="zoom-out" class="tool-btn">➖</button>
           <span id="zoom-level">100%</span>
           <button id="zoom-in" class="tool-btn">➕</button>
@@ -188,6 +233,9 @@
             <g id="layer-moldes"></g>
           </svg>
         </div>
+        <div id="regua-info" class="regua-badge">
+          📏 Toque em dois pontos do molde para medir
+        </div>
       </section>
     </main>
 
@@ -199,7 +247,6 @@
     </nav>
 
     <script src="https://cloudflare.com"></script>
-    <script type="module" src="js/app.js"></script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

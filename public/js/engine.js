@@ -6,27 +6,32 @@
 export const CATALOGO_MOLDES = [
   {
     id: "saia",
-    nome: "01. Saia Base (Reta / Evasê)",
+    categoria: "Saias",
+    nome: "Saia Base (Reta / Evasê)",
     campos: ["cintura", "quadril", "altQuadril", "compSaia", "evase"],
   },
   {
     id: "saia_gode",
-    nome: "02. Saia Meio Godê (1/2 Godê)",
+    categoria: "Saias",
+    nome: "Saia Meio Godê (1/2 Godê)",
     campos: ["cintura", "compSaia"],
   },
   {
     id: "saia_lapis",
-    nome: "03. Saia Lápis Ajustada",
+    categoria: "Saias",
+    nome: "Saia Lápis Ajustada",
     campos: ["cintura", "quadril", "altQuadril", "compSaia"],
   },
   {
     id: "corpete",
-    nome: "04. Corpo / Blusa Base",
+    categoria: "Blusas e Corpos",
+    nome: "Corpo / Blusa Base",
     campos: ["busto", "cintura", "ombro", "compBlusa"],
   },
   {
     id: "vestido_tubinho",
-    nome: "05. Vestido Tubinho Base",
+    categoria: "Vestidos",
+    nome: "Vestido Tubinho Base",
     campos: [
       "busto",
       "cintura",
@@ -38,12 +43,14 @@ export const CATALOGO_MOLDES = [
   },
   {
     id: "vestido_evase",
-    nome: "06. Vestido Evasê / A-Line",
+    categoria: "Vestidos",
+    nome: "Vestido Evasê / A-Line",
     campos: ["busto", "cintura", "quadril", "ombro", "compVestido", "evase"],
   },
   {
     id: "calca",
-    nome: "07. Calça Base / Alfaiataria",
+    categoria: "Calças e Shorts",
+    nome: "Calça Base / Alfaiataria",
     campos: [
       "cintura",
       "quadril",
@@ -55,32 +62,38 @@ export const CATALOGO_MOLDES = [
   },
   {
     id: "short",
-    nome: "08. Short / Bermuda Base",
+    categoria: "Calças e Shorts",
+    nome: "Short / Bermuda Base",
     campos: ["cintura", "quadril", "altQuadril", "altGancho", "compShort"],
   },
   {
     id: "manga",
-    nome: "09. Manga Longa Base",
+    categoria: "Mangas",
+    nome: "Manga Longa Base",
     campos: ["busto", "compManga", "punho"],
   },
   {
     id: "manga_curta",
-    nome: "10. Manga Curta Básica",
+    categoria: "Mangas",
+    nome: "Manga Curta Básica",
     campos: ["busto", "compMangaCurta", "bocaManga"],
   },
   {
     id: "manga_bufante",
-    nome: "11. Manga Bufante / Princesa",
+    categoria: "Mangas",
+    nome: "Manga Bufante / Princesa",
     campos: ["busto", "compMangaCurta", "punho"],
   },
   {
     id: "gola_esporte",
-    nome: "12. Gola Esporte / Colarinho",
+    categoria: "Golas e Acabamentos",
+    nome: "Gola Esporte / Colarinho",
     campos: ["pescoco", "larguraGola"],
   },
   {
     id: "blusa_infantil",
-    nome: "13. Blusa Infantil Base",
+    categoria: "Moda Infantil",
+    nome: "Blusa Infantil Base",
     campos: [
       "toraxInfantil",
       "cinturaInfantil",
@@ -91,29 +104,121 @@ export const CATALOGO_MOLDES = [
 ];
 
 export const LABELS_CAMPOS = {
-  cintura: { label: "Cintura (cm)", padrao: 72 },
-  quadril: { label: "Quadril (cm)", padrao: 98 },
-  altQuadril: { label: "Altura Quadril (cm)", padrao: 20 },
-  compSaia: { label: "Comp. Saia (cm)", padrao: 60 },
-  evase: { label: "Abertura Evasê (cm)", padrao: 6 },
-  busto: { label: "Busto (cm)", padrao: 92 },
-  ombro: { label: "Ombro (cm)", padrao: 12 },
-  compBlusa: { label: "Comp. Blusa (cm)", padrao: 58 },
-  compVestido: { label: "Comp. Vestido (cm)", padrao: 98 },
-  altGancho: { label: "Altura Gancho (cm)", padrao: 26 },
-  compCalca: { label: "Comp. Calça (cm)", padrao: 102 },
-  bocaCalca: { label: "Largura Boca (cm)", padrao: 40 },
-  compShort: { label: "Comp. Short (cm)", padrao: 38 },
-  compManga: { label: "Comp. Manga (cm)", padrao: 58 },
-  punho: { label: "Punho (cm)", padrao: 22 },
-  compMangaCurta: { label: "Comp. Manga Curta (cm)", padrao: 22 },
-  bocaManga: { label: "Boca da Manga (cm)", padrao: 32 },
-  pescoco: { label: "Contorno Pescoço (cm)", padrao: 38 },
-  larguraGola: { label: "Largura da Gola (cm)", padrao: 7 },
-  toraxInfantil: { label: "Tórax Infantil (cm)", padrao: 64 },
-  cinturaInfantil: { label: "Cintura Infantil (cm)", padrao: 58 },
-  ombroInfantil: { label: "Ombro Infantil (cm)", padrao: 9 },
-  compInfantil: { label: "Comp. Blusa Inf. (cm)", padrao: 42 },
+  cintura: {
+    label: "Cintura (cm)",
+    padrao: 72,
+    dica: "Passe a fita métrica na parte mais fina da cintura (cerca de 2 dedos acima do umbigo), sem apertar.",
+  },
+  quadril: {
+    label: "Quadril (cm)",
+    padrao: 98,
+    dica: "Contorne a parte mais larga do bumbum/quadril, mantendo a fita bem reta nas costas.",
+  },
+  altQuadril: {
+    label: "Altura Quadril (cm)",
+    padrao: 20,
+    dica: "Meça pela lateral do corpo, desde a linha da cintura até a parte mais alta do quadril.",
+  },
+  compSaia: {
+    label: "Comp. Saia (cm)",
+    padrao: 60,
+    dica: "Meça da cintura até o comprimento desejado da barra (ex: acima ou abaixo do joelho).",
+  },
+  evase: {
+    label: "Abertura Evasê (cm)",
+    padrao: 6,
+    dica: "Quanto você quer abrir a mais na barra de cada lado para dar movimento à saia.",
+  },
+  busto: {
+    label: "Busto (cm)",
+    padrao: 92,
+    dica: "Passe a fita nas costas, passando por baixo dos braços e sobre a parte mais alta dos seios.",
+  },
+  ombro: {
+    label: "Ombro (cm)",
+    padrao: 12,
+    dica: "Meça da base do pescoço até o ossinho da ponta do ombro onde começa o braço.",
+  },
+  compBlusa: {
+    label: "Comp. Blusa (cm)",
+    padrao: 58,
+    dica: "Meça do ponto mais alto do ombro (ao lado do pescoço) descendo pelo busto até a barra.",
+  },
+  compVestido: {
+    label: "Comp. Vestido (cm)",
+    padrao: 98,
+    dica: "Meça do ombro (ao lado do pescoço), passando pelo busto, até a altura da barra do vestido.",
+  },
+  altGancho: {
+    label: "Altura Gancho (cm)",
+    padrao: 26,
+    dica: "Com a cliente sentada em uma cadeira reta, meça na lateral da cintura até o assento da cadeira.",
+  },
+  compCalca: {
+    label: "Comp. Calça (cm)",
+    padrao: 102,
+    dica: "Meça pela lateral da perna, da cintura até o osso do tornozelo ou comprimento desejado.",
+  },
+  bocaCalca: {
+    label: "Largura Boca (cm)",
+    padrao: 40,
+    dica: "Contorno total da abertura da barra da calça (ex: 36cm ajustada, 42cm reta, 55cm pantalona).",
+  },
+  compShort: {
+    label: "Comp. Short (cm)",
+    padrao: 38,
+    dica: "Meça pela lateral, da cintura até a altura desejada na coxa.",
+  },
+  compManga: {
+    label: "Comp. Manga (cm)",
+    padrao: 58,
+    dica: "Com o braço levemente dobrado, meça da ponta do ombro passando pelo cotovelo até o pulso.",
+  },
+  punho: {
+    label: "Punho (cm)",
+    padrao: 22,
+    dica: "Contorne o pulso com folga suficiente para a mão passar confortavelmente.",
+  },
+  compMangaCurta: {
+    label: "Comp. Manga Curta (cm)",
+    padrao: 22,
+    dica: "Meça da ponta do ombro descendo pelo braço até a altura desejada (ex: meio do bíceps).",
+  },
+  bocaManga: {
+    label: "Boca da Manga (cm)",
+    padrao: 32,
+    dica: "Contorne o braço na altura onde a manga curta vai terminar, deixando 2 dedos de folga.",
+  },
+  pescoco: {
+    label: "Contorno Pescoço (cm)",
+    padrao: 38,
+    dica: "Contorne a base do pescoço deixando 1 dedo de folga para o colarinho não apertar.",
+  },
+  larguraGola: {
+    label: "Largura da Gola (cm)",
+    padrao: 7,
+    dica: "Altura da gola dobrada nas costas (padrão camisaria fica entre 6 cm e 8 cm).",
+  },
+  toraxInfantil: {
+    label: "Tórax Infantil (cm)",
+    padrao: 64,
+    dica: "Contorne o peito da criança logo abaixo das axilas, sem apertar.",
+  },
+  cinturaInfantil: {
+    label: "Cintura Infantil (cm)",
+    padrao: 58,
+    dica: "Contorne a cintura natural da criança na altura do umbigo.",
+  },
+  ombroInfantil: {
+    label: "Ombro Infantil (cm)",
+    padrao: 9,
+    dica: "Meça da base do pescoço até o ossinho do ombro da criança.",
+  },
+  compInfantil: {
+    label: "Comp. Blusa Inf. (cm)",
+    padrao: 42,
+    dica: "Meça do ombro ao lado do pescoço até a altura do quadril da criança.",
+  },
 };
 
 export function gerarMoldePorTipo(tipo, m) {
@@ -176,7 +281,8 @@ function calcularSaiaBase(m, ajusteBarra) {
   });
   const frente = criarPecaSaia({
     nome: "SAIA FRENTE (Dobra)",
-    x: largQuad + Math.max(0, evase) + 90,
+    x: 410 + Math.max(0, evase),
+
     y: 20,
     largQuad,
     largCint: cintura / 4 + 20,
@@ -504,7 +610,7 @@ function calcularVestidoBase(m, evase) {
     "VESTIDO FRENTE (Dobra)",
     largDecote + 15,
     true,
-    largQuad + evase + 90,
+    largQuad + evase + 160,
   );
   return {
     pecas: [costas, frente],
@@ -543,7 +649,7 @@ function calcularCalcaBase(m, isShort) {
   });
   const costas = criarPernaCalca({
     nome: isShort ? "SHORT COSTAS (2x)" : "CALÇA COSTAS (2x)",
-    x: largFrente + saiGanchoF + 120,
+    x: largFrente + saiGanchoF + 180,
     y: 20,
     largQuad: largCostas,
     largCint: cintura / 4 + 30,
@@ -578,14 +684,28 @@ function criarPernaCalca(c) {
     margem,
   } = c;
   const centroPerna = x + largQuad / 2;
+  const topoY = y + 30;
+  const recuoCinturaLat = Math.max(8, (largQuad - largCint) * 0.45);
+
   const pontos = {
-    cinturaLat: { x: x, y: y + 25 },
-    cinturaGancho: { x: x + largCint, y: y + 25 - elevacaoCint },
-    curvaGancho: { x: x + largQuad, y: y + 25 + altQuad },
-    pontaGancho: { x: x + largQuad + saiGancho, y: y + 25 + altGancho },
-    barraInterna: { x: centroPerna + boca / 2, y: y + 25 + comp },
-    barraExterna: { x: centroPerna - boca / 2, y: y + 25 + comp },
-    quadrilLat: { x: x, y: y + 25 + altQuad },
+    cinturaLat: { x: x + recuoCinturaLat, y: topoY },
+    cinturaGancho: {
+      x: x + largCint + recuoCinturaLat,
+      y: topoY - elevacaoCint,
+    },
+    inicioCurvaGancho: { x: x + largQuad, y: topoY + altQuad * 0.92 },
+    pontaGancho: { x: x + largQuad + saiGancho, y: topoY + altGancho },
+    joelhoInterno: {
+      x: centroPerna + boca / 2 + 12,
+      y: topoY + altGancho + (comp - altGancho) * 0.48,
+    },
+    barraInterna: { x: centroPerna + boca / 2, y: topoY + comp },
+    barraExterna: { x: centroPerna - boca / 2, y: topoY + comp },
+    joelhoExterno: {
+      x: centroPerna - boca / 2 - 12,
+      y: topoY + altGancho + (comp - altGancho) * 0.48,
+    },
+    quadrilLat: { x: x, y: topoY + altQuad },
   };
 
   const peca = {
@@ -599,7 +719,24 @@ function criarPernaCalca(c) {
     labelPos: {},
     recalcularPath() {
       const p = this.pontos;
-      this.pathContorno = `M ${p.cinturaLat.x} ${p.cinturaLat.y} L ${p.cinturaGancho.x} ${p.cinturaGancho.y} L ${p.curvaGancho.x} ${p.curvaGancho.y} Q ${p.curvaGancho.x} ${p.pontaGancho.y}, ${p.pontaGancho.x} ${p.pontaGancho.y} L ${p.barraInterna.x} ${p.barraInterna.y} L ${p.barraExterna.x} ${p.barraExterna.y} L ${p.quadrilLat.x} ${p.quadrilLat.y} Z`;
+      const ctrlGanchoX = p.inicioCurvaGancho.x;
+      const ctrlGanchoY = p.pontaGancho.y;
+      const ctrlQuadY =
+        p.cinturaLat.y + (p.quadrilLat.y - p.cinturaLat.y) * 0.45;
+
+      this.pathContorno = `
+        M ${p.cinturaLat.x} ${p.cinturaLat.y}
+        L ${p.cinturaGancho.x} ${p.cinturaGancho.y}
+        L ${p.inicioCurvaGancho.x} ${p.inicioCurvaGancho.y}
+        Q ${ctrlGanchoX} ${ctrlGanchoY}, ${p.pontaGancho.x} ${p.pontaGancho.y}
+        Q ${p.joelhoInterno.x} ${(p.pontaGancho.y + p.joelhoInterno.y) / 2}, ${p.joelhoInterno.x} ${p.joelhoInterno.y}
+        L ${p.barraInterna.x} ${p.barraInterna.y}
+        L ${p.barraExterna.x} ${p.barraExterna.y}
+        L ${p.joelhoExterno.x} ${p.joelhoExterno.y}
+        Q ${p.quadrilLat.x} ${(p.quadrilLat.y + p.joelhoExterno.y) / 2}, ${p.quadrilLat.x} ${p.quadrilLat.y}
+        Q ${p.quadrilLat.x} ${ctrlQuadY}, ${p.cinturaLat.x} ${p.cinturaLat.y}
+        Z
+      `;
       this.linhaAuxiliar = {
         x1: p.quadrilLat.x,
         y1: p.pontaGancho.y,
@@ -609,7 +746,7 @@ function criarPernaCalca(c) {
       const fioX = (p.barraInterna.x + p.barraExterna.x) / 2;
       this.linhaFio = {
         x: fioX,
-        y1: p.cinturaLat.y + 40,
+        y1: p.cinturaLat.y + 30,
         y2: p.barraExterna.y - 30,
       };
       this.labelPos = { x: fioX, y: (p.pontaGancho.y + p.barraExterna.y) / 2 };
@@ -736,4 +873,96 @@ function calcularBlusaInfantil(m) {
     compBlusa: m.compInfantil,
     incluirMargem: m.incluirMargem,
   });
+}
+
+// --- MOTOR DE GRADAÇÃO INDUSTRIAL (P, M, G, GG) E CONSUMO DE TECIDO ---
+export function gerarComGradacaoEConsumo(tipo, medidasBase, ativarGradacao) {
+  const resultadoBase = gerarMoldePorTipo(tipo, medidasBase);
+  const consumoTexto = calcularConsumoTecido(resultadoBase.pecas);
+
+  if (!ativarGradacao) {
+    return {
+      pecas: resultadoBase.pecas,
+      resumo: resultadoBase.resumo,
+      consumo: consumoTexto,
+      grades: [],
+    };
+  }
+
+  // Tabela padrão ABNT/Industrial de salto entre tamanhos (em cm)
+  const tamanhos = [
+    { sigla: "P", cor: "#0284c7", deltaCirc: -4, deltaComp: -1.5 }, // Azul
+    { sigla: "M (Base)", cor: "#be185d", deltaCirc: 0, deltaComp: 0 }, // Rosa Principal
+    { sigla: "G", cor: "#16a34a", deltaCirc: +4, deltaComp: +1.5 }, // Verde
+    { sigla: "GG", cor: "#ea580c", deltaCirc: +8, deltaComp: +3.0 }, // Laranja
+  ];
+
+  const gradesGeradas = tamanhos.map((tam) => {
+    const medidasTam = { ...medidasBase, incluirMargem: false };
+    // Aplica o salto proporcional nas circunferências e comprimentos
+    [
+      "cintura",
+      "quadril",
+      "busto",
+      "pescoco",
+      "toraxInfantil",
+      "cinturaInfantil",
+    ].forEach((k) => {
+      if (medidasTam[k] !== undefined) medidasTam[k] += tam.deltaCirc;
+    });
+    [
+      "compSaia",
+      "compBlusa",
+      "compVestido",
+      "compCalca",
+      "compShort",
+      "compManga",
+      "compInfantil",
+    ].forEach((k) => {
+      if (medidasTam[k] !== undefined) medidasTam[k] += tam.deltaComp;
+    });
+
+    const resTam = gerarMoldePorTipo(tipo, medidasTam);
+    return {
+      sigla: tam.sigla,
+      cor: tam.cor,
+      pecas: resTam.pecas,
+    };
+  });
+
+  return {
+    pecas: resultadoBase.pecas,
+    resumo: `${resultadoBase.resumo} | Grade: P, M, G, GG`,
+    consumo: consumoTexto,
+    grades: gradesGeradas,
+  };
+}
+
+function calcularConsumoTecido(pecas) {
+  // Calcula a altura total ocupada pelas peças em milímetros e converte para metros com folga de encaixe (15%)
+  let alturaTotalMM = 0;
+  let larguraMaxMM = 0;
+
+  pecas.forEach((p) => {
+    const ys = Object.values(p.pontos).map((pt) => pt.y);
+    const xs = Object.values(p.pontos).map((pt) => pt.x);
+    const h = Math.max(...ys) - Math.min(...ys);
+    const w = Math.max(...xs) - Math.min(...xs);
+    alturaTotalMM += h;
+    larguraMaxMM += w;
+  });
+
+  // Considera tecido padrão de 1,40m (1400mm) de largura dobrado (700mm úteis)
+  const cabeLadoALado = larguraMaxMM <= 680;
+  const metragemBruta = cabeLadoALado
+    ? Math.max(
+        ...pecas.map((p) => {
+          const ys = Object.values(p.pontos).map((pt) => pt.y);
+          return Math.max(...ys) - Math.min(...ys);
+        }),
+      )
+    : alturaTotalMM;
+
+  const metrosComFolga = ((metragemBruta * 1.15) / 1000).toFixed(2);
+  return `${metrosComFolga.replace(".", ",")} metros (para tecido com 1,40 m de largura)`;
 }

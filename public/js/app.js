@@ -1,6 +1,20 @@
 import { EditorCAD } from "./editor.js";
 import { exportarParaPDFA4, exportarParaSVG } from "./exporter.js";
-import { CATALOGO_MOLDES, LABELS_CAMPOS, gerarMoldePorTipo } from "./engine.js";
+import {
+  CATALOGO_MOLDES,
+  LABELS_CAMPOS,
+  gerarComGradacaoEConsumo,
+} from "./engine.js";
+
+// Verifica sessão da costureira
+const usuarioLogado = JSON.parse(
+  localStorage.getItem("atelie_usuario") || "null",
+);
+if (!usuarioLogado) {
+  window.location.href = "/login.html";
+}
+const isPro = usuarioLogado?.plano === "pro";
+const MOLDES_GRATUITOS = ["saia", "corpete", "manga"];
 
 const formMolde = document.getElementById("form-molde");
 const baseTipo = document.getElementById("base-tipo");
@@ -26,8 +40,9 @@ const inputClienteNome = document.getElementById("cliente-nome");
 let listaClientes = [];
 
 async function carregarClientes() {
+  if (!usuarioLogado?.id) return;
   try {
-    const res = await fetch("/api/clientes");
+    const res = await fetch(`/api/clientes?usuario_id=${usuarioLogado.id}`);
     if (!res.ok) return;
     listaClientes = await res.json();
     selectCliente.innerHTML =
@@ -43,10 +58,10 @@ async function carregarClientes() {
   }
 }
 
+const categoriaTipo = document.getElementById("categoria-tipo");
 const camposDinamicos = document.getElementById("campos-dinamicos");
 let listaMoldesBanco = [];
 
-// Carrega o catálogo de moldes direto do PostgreSQL (com fallback local offline)
 async function carregarCatalogoMoldes() {
   try {
     const res = await fetch("/api/moldes");
@@ -54,6 +69,10 @@ async function carregarCatalogoMoldes() {
       const dados = await res.json();
       listaMoldesBanco = dados.map((m) => ({
         id: m.arquivo_motor,
+        categoria:
+          m.categoria_nome ||
+          CATALOGO_MOLDES.find((c) => c.id === m.arquivo_motor)?.categoria ||
+          "Outros",
         nome: m.nome,
         campos:
           m.campos && m.campos.length
@@ -68,17 +87,42 @@ async function carregarCatalogoMoldes() {
 
   if (listaMoldesBanco.length === 0) listaMoldesBanco = CATALOGO_MOLDES;
 
+  const categoriasUnicas = [
+    ...new Set(listaMoldesBanco.map((m) => m.categoria)),
+  ];
+  categoriaTipo.innerHTML = "";
+  categoriasUnicas.forEach((cat) => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    categoriaTipo.appendChild(opt);
+  });
+
+  filtrarMoldesPorCategoria();
+}
+
+function filtrarMoldesPorCategoria() {
+  const catSelecionada = categoriaTipo.value;
+  const moldesFiltrados = listaMoldesBanco.filter(
+    (m) => m.categoria === catSelecionada,
+  );
+
   baseTipo.innerHTML = "";
-  listaMoldesBanco.forEach((molde) => {
+  moldesFiltrados.forEach((molde) => {
     const opt = document.createElement("option");
     opt.value = molde.id;
-    opt.textContent = molde.nome;
+    opt.textContent =
+      isPro || MOLDES_GRATUITOS.includes(molde.id)
+        ? molde.nome
+        : `🔒 ${molde.nome} (Plano PRO)`;
     baseTipo.appendChild(opt);
   });
 
   renderizarCamposDoMolde();
   atualizarMolde();
 }
+
+categoriaTipo.addEventListener("change", filtrarMoldesPorCategoria);
 
 function renderizarCamposDoMolde() {
   const moldeSelecionado =
@@ -96,10 +140,23 @@ function renderizarCamposDoMolde() {
     const div = document.createElement("div");
     div.className = "form-group";
     div.innerHTML = `
-      <label for="campo-${campoKey}">${info.label}</label>
+      <div class="label-row">
+        <label for="campo-${campoKey}">${info.label}</label>
+        <button type="button" class="btn-help" data-dica="${info.dica}" data-titulo="${info.label}" title="Como tirar essa medida">?</button>
+      </div>
       <input type="number" id="campo-${campoKey}" data-key="${campoKey}" value="${valorAtual}" step="0.5">
     `;
     camposDinamicos.appendChild(div);
+  });
+
+  // Vincula o clique em TODOS os botões "?" depois que todos os campos já foram criados
+  const guiaBox = document.getElementById("guia-medida-box");
+  guiaBox.classList.remove("ativo");
+  camposDinamicos.querySelectorAll(".btn-help").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      guiaBox.innerHTML = `<strong>💡 Como medir — ${btn.dataset.titulo}:</strong><br>${btn.dataset.dica}`;
+      guiaBox.classList.add("ativo");
+    });
   });
 }
 
@@ -127,16 +184,24 @@ document
       medidas[inp.dataset.key] = parseFloat(inp.value) || 0;
     });
 
+    if (!isPro && !selectCliente.value && listaClientes.length >= 2) {
+      return alert(
+        "🎁 No Plano Grátis você pode salvar até 2 clientes.\n\nAssine o Plano PRO (R$ 19,90/mês) para clientes ilimitadas!",
+      );
+    }
+
     try {
       const res = await fetch("/api/clientes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: selectCliente.value || null,
+          usuario_id: usuarioLogado.id,
           nome,
           medidas,
         }),
       });
+
       if (res.ok) {
         alert("✅ Medidas de " + nome + " salvas no PostgreSQL!");
         await carregarClientes();
@@ -156,6 +221,15 @@ baseTipo.addEventListener("change", () => {
 });
 
 function atualizarMolde(e) {
+  if (!isPro && !MOLDES_GRATUITOS.includes(baseTipo.value)) {
+    alert(
+      "👑 Este molde faz parte do Plano PRO (R$ 19,90/mês)!\n\nFale com a Graci para liberar todos os moldes e a Grade P/M/G/GG.",
+    );
+    baseTipo.value = "saia";
+    renderizarCamposDoMolde();
+    return;
+  }
+
   if (e) e.preventDefault();
 
   const medidas = {
@@ -166,10 +240,16 @@ function atualizarMolde(e) {
     medidas[inp.dataset.key] = parseFloat(inp.value) || 0;
   });
 
-  const resultado = gerarMoldePorTipo(baseTipo.value, medidas);
+  const ativarGradacao = document.getElementById("ativar-gradacao").checked;
+  const resultado = gerarComGradacaoEConsumo(
+    baseTipo.value,
+    medidas,
+    ativarGradacao,
+  );
   resumoCalculo.textContent = resultado.resumo;
+  document.getElementById("consumo-tecido").textContent = resultado.consumo;
   editor.setPecas(resultado.pecas);
-  desenharNoSVG(resultado.pecas);
+  desenharNoSVG(resultado.pecas, resultado.grades);
 
   if (window.innerWidth <= 768 && e) {
     ativarAbaMobile("panel-cad");
@@ -179,8 +259,34 @@ function atualizarMolde(e) {
 carregarClientes();
 carregarCatalogoMoldes();
 
-function desenharNoSVG(pecas) {
+function desenharNoSVG(pecas, grades = []) {
   layerMoldes.innerHTML = "";
+
+  // Se a Grade P, M, G, GG estiver ativa, desenha os contornos coloridos sobrepostos
+  if (grades && grades.length > 0) {
+    grades.forEach((g, idx) => {
+      g.pecas.forEach((pecaGrade) => {
+        const pathG = document.createElementNS(SVG_NS, "path");
+        pathG.setAttribute("d", pecaGrade.pathContorno);
+        pathG.setAttribute("fill", "none");
+        pathG.setAttribute("stroke", g.cor);
+        pathG.setAttribute("stroke-width", "1.6");
+        if (g.sigla !== "M (Base)")
+          pathG.setAttribute("stroke-dasharray", "6,3");
+        layerMoldes.appendChild(pathG);
+      });
+
+      // Legenda das cores no canto superior esquerdo
+      const legenda = document.createElementNS(SVG_NS, "text");
+      legenda.setAttribute("x", 20 + idx * 115);
+      legenda.setAttribute("y", 10);
+      legenda.setAttribute("font-size", "11");
+      legenda.setAttribute("font-weight", "bold");
+      legenda.setAttribute("fill", g.cor);
+      legenda.textContent = `■ ${g.sigla}`;
+      layerMoldes.appendChild(legenda);
+    });
+  }
 
   pecas.forEach((peca) => {
     const grupo = document.createElementNS(SVG_NS, "g");
@@ -356,4 +462,64 @@ document.getElementById("btn-export-svg").addEventListener("click", () => {
   exportarParaSVG(svg, `Molde_${nomeBase}`);
 });
 
+// --- FITA MÉTRICA INTERATIVA NA MESA CAD ---
+const btnRegua = document.getElementById("toggle-regua");
+const reguaInfo = document.getElementById("regua-info");
+let modoRegua = false;
+let pontosRegua = [];
+
+btnRegua.addEventListener("click", function () {
+  modoRegua = this.classList.toggle("active");
+  document.body.classList.toggle("modo-regua-ativo", modoRegua);
+  pontosRegua = [];
+  reguaInfo.style.display = modoRegua ? "block" : "none";
+  reguaInfo.textContent = "📏 Clique/toque no 1º ponto do molde para medir";
+
+  if (!modoRegua) {
+    document.getElementById("guia-medida-box").classList.remove("ativo");
+  }
+
+  const linhaExistente = document.getElementById("linha-regua-ativa");
+  if (linhaExistente) linhaExistente.remove();
+});
+
+svg.addEventListener("click", (e) => {
+  if (!modoRegua) return;
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX;
+  pt.y = e.clientY;
+  const coord = pt.matrixTransform(svg.getScreenCTM().inverse());
+
+  pontosRegua.push({ x: coord.x, y: coord.y });
+
+  if (pontosRegua.length === 1) {
+    reguaInfo.textContent = "📏 Agora toque no 2º ponto do molde...";
+  } else if (pontosRegua.length === 2) {
+    const [p1, p2] = pontosRegua;
+    const distMM = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    const distCM = (distMM / 10).toFixed(1).replace(".", ",");
+
+    const antigo = document.getElementById("linha-regua-ativa");
+    if (antigo) antigo.remove();
+
+    const linha = document.createElementNS(SVG_NS, "line");
+    linha.setAttribute("id", "linha-regua-ativa");
+    linha.setAttribute("x1", p1.x);
+    linha.setAttribute("y1", p1.y);
+    linha.setAttribute("x2", p2.x);
+    linha.setAttribute("y2", p2.y);
+    linha.setAttribute("stroke", "#0f172a");
+    linha.setAttribute("stroke-width", "2.5");
+    linha.setAttribute("stroke-dasharray", "4,4");
+    layerMoldes.appendChild(linha);
+
+    reguaInfo.textContent = `📏 Distância medida: ${distCM} cm (Toque novamente para nova medição)`;
+    pontosRegua = [];
+  }
+});
+
 formMolde.addEventListener("submit", atualizarMolde);
+document.getElementById("btn-sair")?.addEventListener("click", () => {
+  localStorage.removeItem("atelie_usuario");
+  window.location.href = "/login.html";
+});

@@ -43,6 +43,19 @@ async function inicializarBanco() {
         medidas JSONB NOT NULL DEFAULT '{}',
         atualizado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+            CREATE TABLE IF NOT EXISTS usuarios (
+        id SERIAL PRIMARY KEY,
+        nome VARCHAR(150) NOT NULL,
+        email VARCHAR(150) UNIQUE NOT NULL,
+        senha VARCHAR(150) NOT NULL,
+        plano VARCHAR(20) DEFAULT 'gratis', -- 'gratis' ou 'pro'
+        criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+            
+      ALTER TABLE usuarios ALTER COLUMN email DROP NOT NULL;
+      ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS telefone VARCHAR(30) UNIQUE;
+      ALTER TABLE clientes ADD COLUMN IF NOT EXISTS usuario_id INT REFERENCES usuarios(id);
+
     `);
     console.log("✅ Conectado ao PostgreSQL 18.7 e tabelas verificadas!");
     // Garante que a coluna de campos exista na tabela moldes
@@ -50,94 +63,130 @@ async function inicializarBanco() {
       `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS campos JSONB DEFAULT '[]';`,
     );
 
-    // Insere os 13 moldes iniciais caso ainda não estejam no banco
+    // 1. Cria as 7 categorias oficiais
+    const categoriasIniciais = [
+      ["Saias", "👗"],
+      ["Blusas e Corpos", "👚"],
+      ["Vestidos", "💃"],
+      ["Calças e Shorts", "👖"],
+      ["Mangas", "🦾"],
+      ["Golas e Acabamentos", "👔"],
+      ["Moda Infantil", "🧸"],
+    ];
+
+    for (const [nome, icone] of categoriasIniciais) {
+      await pool.query(
+        `INSERT INTO categorias (nome, icone)
+         SELECT $1::varchar, $2::varchar
+         WHERE NOT EXISTS (SELECT 1 FROM categorias WHERE nome = $1::varchar)`,
+        [nome, icone],
+      );
+    }
+
+    // 2. Vincula os 13 moldes às suas respectivas categorias
     const moldesIniciais = [
       [
         "SAIA-01",
-        "01. Saia Base (Reta / Evasê)",
+        "Saias",
+        "Saia Base (Reta / Evasê)",
         "saia",
         '["cintura", "quadril", "altQuadril", "compSaia", "evase"]',
       ],
       [
         "SAIA-02",
-        "02. Saia Meio Godê (1/2 Godê)",
+        "Saias",
+        "Saia Meio Godê (1/2 Godê)",
         "saia_gode",
         '["cintura", "compSaia"]',
       ],
       [
         "SAIA-03",
-        "03. Saia Lápis Ajustada",
+        "Saias",
+        "Saia Lápis Ajustada",
         "saia_lapis",
         '["cintura", "quadril", "altQuadril", "compSaia"]',
       ],
       [
         "BLUSA-01",
-        "04. Corpo / Blusa Base",
+        "Blusas e Corpos",
+        "Corpo / Blusa Base",
         "corpete",
         '["busto", "cintura", "ombro", "compBlusa"]',
       ],
       [
         "VEST-01",
-        "05. Vestido Tubinho Base",
+        "Vestidos",
+        "Vestido Tubinho Base",
         "vestido_tubinho",
         '["busto", "cintura", "quadril", "altQuadril", "ombro", "compVestido"]',
       ],
       [
         "VEST-02",
-        "06. Vestido Evasê / A-Line",
+        "Vestidos",
+        "Vestido Evasê / A-Line",
         "vestido_evase",
         '["busto", "cintura", "quadril", "ombro", "compVestido", "evase"]',
       ],
       [
         "CALCA-01",
-        "07. Calça Base / Alfaiataria",
+        "Calças e Shorts",
+        "Calça Base / Alfaiataria",
         "calca",
         '["cintura", "quadril", "altQuadril", "altGancho", "compCalca", "bocaCalca"]',
       ],
       [
         "SHORT-01",
-        "08. Short / Bermuda Base",
+        "Calças e Shorts",
+        "Short / Bermuda Base",
         "short",
         '["cintura", "quadril", "altQuadril", "altGancho", "compShort"]',
       ],
       [
         "MANGA-01",
-        "09. Manga Longa Base",
+        "Mangas",
+        "Manga Longa Base",
         "manga",
         '["busto", "compManga", "punho"]',
       ],
       [
         "MANGA-02",
-        "10. Manga Curta Básica",
+        "Mangas",
+        "Manga Curta Básica",
         "manga_curta",
         '["busto", "compMangaCurta", "bocaManga"]',
       ],
       [
         "MANGA-03",
-        "11. Manga Bufante / Princesa",
+        "Mangas",
+        "Manga Bufante / Princesa",
         "manga_bufante",
         '["busto", "compMangaCurta", "punho"]',
       ],
       [
         "GOLA-01",
-        "12. Gola Esporte / Colarinho",
+        "Golas e Acabamentos",
+        "Gola Esporte / Colarinho",
         "gola_esporte",
         '["pescoco", "larguraGola"]',
       ],
       [
         "INF-01",
-        "13. Blusa Infantil Base",
+        "Moda Infantil",
+        "Blusa Infantil Base",
         "blusa_infantil",
         '["toraxInfantil", "cinturaInfantil", "ombroInfantil", "compInfantil"]',
       ],
     ];
 
-    for (const [codigo, nome, motor, campos] of moldesIniciais) {
+    for (const [codigo, catNome, nome, motor, campos] of moldesIniciais) {
       await pool.query(
-        `INSERT INTO moldes (codigo, nome, arquivo_motor, campos)
-         VALUES ($1, $2, $3, $4::jsonb)
-         ON CONFLICT (codigo) DO UPDATE SET nome = EXCLUDED.nome, campos = EXCLUDED.campos`,
-        [codigo, nome, motor, campos],
+        `INSERT INTO moldes (categoria_id, codigo, nome, arquivo_motor, campos)
+         VALUES ((SELECT id FROM categorias WHERE nome = $2 LIMIT 1), $1, $3, $4, $5::jsonb)
+         ON CONFLICT (codigo) DO UPDATE SET 
+           categoria_id = EXCLUDED.categoria_id,
+           nome = EXCLUDED.nome, 
+           campos = EXCLUDED.campos`,
+        [codigo, catNome, nome, motor, campos],
       );
     }
   } catch (err) {
