@@ -227,6 +227,8 @@ export function gerarMoldePorTipo(tipo, m) {
       return calcularSaiaBase(m, 0);
     case "saia_lapis":
       return calcularSaiaBase(m, -25); // Afina 2.5cm na barra
+    case "saia_balao":
+      return calcularSaiaBalao(m);
     case "saia_gode":
       return calcularSaiaGode(m);
     case "corpete":
@@ -965,4 +967,105 @@ function calcularConsumoTecido(pecas) {
 
   const metrosComFolga = ((metragemBruta * 1.15) / 1000).toFixed(2);
   return `${metrosComFolga.replace(".", ",")} metros (para tecido com 1,40 m de largura)`;
+}
+// --- 14. SAIA BALÃO PROFISSIONAL (PALA + PAINEL FRANZIDO + FORRO) ---
+function calcularSaiaBalao(m) {
+  const cintura = m.cintura * 10;
+  const quadril = m.quadril * 10;
+  const altPala = (m.altQuadril || 18) * 10; // Altura da pala (ex: 18cm)
+  const compTotal = m.compSaia * 10;
+  const compSaiaPala = Math.max(150, compTotal - altPala);
+  const largFranzido = Math.round((quadril / 2) * 1.75); // 1.75x de volume para franzir
+  const margem = m.incluirMargem ? 15 : 0;
+
+  // Peça 1: Pala Anatômica (Frente e Costas - Cortar 2x Tecido + 2x Entretela)
+  const pala = criarPecaSaia({
+    nome: "1. PALA ANATÔMICA (2x Tecido + 2x Entretela)",
+    x: 20,
+    y: 25,
+    largQuad: quadril / 4 + 5,
+    largCint: cintura / 4 + 20,
+    altQuadril: altPala,
+    comprimento: altPala,
+    queda: 10,
+    penceL: 20,
+    penceC: 90,
+    evase: 0,
+    margem,
+    invertido: false,
+  });
+
+  // Peça 2: Saia Externa Balão (Franzir topo e barra - +4cm para virar o balonê)
+  const xPainel = quadril / 4 + 130;
+  const compExterno = compSaiaPala + 40;
+  const pontosExterno = {
+    topoEsq: { x: xPainel, y: 25 },
+    topoDir: { x: xPainel + largFranzido, y: 25 },
+    barraDir: { x: xPainel + largFranzido, y: 25 + compExterno },
+    barraEsq: { x: xPainel, y: 25 + compExterno },
+  };
+  const painelExterno = {
+    nome: "2. SAIA BALÃO EXTERNA (2x - Franzir Topo e Barra)",
+    pontos: pontosExterno,
+    margem,
+    pathContorno: "",
+    pathPence: "",
+    linhaAuxiliar: {},
+    linhaFio: {},
+    labelPos: {},
+    recalcularPath() {
+      const p = this.pontos;
+      this.pathContorno = `M ${p.topoEsq.x} ${p.topoEsq.y} L ${p.topoDir.x} ${p.topoDir.y} L ${p.barraDir.x} ${p.barraDir.y} L ${p.barraEsq.x} ${p.barraEsq.y} Z`;
+      this.linhaAuxiliar = {
+        x1: p.topoEsq.x,
+        y1: p.topoEsq.y + 15,
+        x2: p.topoDir.x,
+        y2: p.topoDir.y + 15,
+      };
+      const fioX = (p.topoEsq.x + p.topoDir.x) / 2;
+      this.linhaFio = { x: fioX, y1: p.topoEsq.y + 35, y2: p.barraEsq.y - 25 };
+      this.labelPos = { x: fioX, y: (p.topoEsq.y + p.barraEsq.y) / 2 };
+    },
+  };
+  painelExterno.recalcularPath();
+
+  // Peça 3: Forro Interno (Mais curto para criar o efeito balão)
+  const yForro = 25 + compExterno + 90;
+  const compForro = Math.max(120, compSaiaPala - 35); // 3,5cm menor que a medida final
+  const largForro = Math.round((quadril / 2) * 1.25); // Leve folga no forro
+  const pontosForro = {
+    topoEsq: { x: xPainel, y: yForro },
+    topoDir: { x: xPainel + largForro, y: yForro },
+    barraDir: { x: xPainel + largForro, y: yForro + compForro },
+    barraEsq: { x: xPainel, y: yForro + compForro },
+  };
+  const painelForro = {
+    nome: "3. FORRO INTERNO EMBUTIDO (2x - Cria o Balonê)",
+    pontos: pontosForro,
+    margem,
+    pathContorno: "",
+    pathPence: "",
+    linhaAuxiliar: {},
+    linhaFio: {},
+    labelPos: {},
+    recalcularPath() {
+      const p = this.pontos;
+      this.pathContorno = `M ${p.topoEsq.x} ${p.topoEsq.y} L ${p.topoDir.x} ${p.topoDir.y} L ${p.barraDir.x} ${p.barraDir.y} L ${p.barraEsq.x} ${p.barraEsq.y} Z`;
+      this.linhaAuxiliar = {
+        x1: p.topoEsq.x,
+        y1: p.topoEsq.y + 15,
+        x2: p.topoDir.x,
+        y2: p.topoDir.y + 15,
+      };
+      const fioX = (p.topoEsq.x + p.topoDir.x) / 2;
+      this.linhaFio = { x: fioX, y1: p.topoEsq.y + 30, y2: p.barraEsq.y - 20 };
+      this.labelPos = { x: fioX, y: (p.topoEsq.y + p.barraEsq.y) / 2 };
+    },
+  };
+  painelForro.recalcularPath();
+
+  return {
+    pecas: [pala, painelExterno, painelForro],
+    resumo: `Pala: ${(altPala / 10).toFixed(1)}cm | Saia Ext.: ${(largFranzido / 10).toFixed(1)}x${(compExterno / 10).toFixed(1)}cm | Forro: ${(largForro / 10).toFixed(1)}x${(compForro / 10).toFixed(1)}cm`,
+  };
 }
