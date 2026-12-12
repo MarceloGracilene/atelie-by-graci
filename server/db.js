@@ -60,7 +60,7 @@ async function inicializarBanco() {
     console.log("✅ Conectado ao PostgreSQL 18.7 e tabelas verificadas!");
     // Garante que a coluna de campos exista na tabela moldes
     await pool.query(
-      `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS campos JSONB DEFAULT '[]';`,
+      `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS parametros JSONB DEFAULT '{}';`,
     );
 
     // 1. Cria as 7 categorias oficiais

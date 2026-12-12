@@ -70,7 +70,19 @@ app.post("/api/clientes", async (req, res) => {
   }
 });
 
+const ADMIN_USER = process.env.ADMIN_USER || "graci";
 const SENHA_ADMIN = process.env.ADMIN_PASS || "graci2026";
+
+// Validar login do Administrador
+app.post("/api/admin/login", (req, res) => {
+  const { usuario, senha } = req.body;
+  if (usuario === ADMIN_USER && senha === SENHA_ADMIN) {
+    return res.json({ autorizado: true });
+  }
+  return res
+    .status(401)
+    .json({ erro: "Usuário ou senha de administrador inválidos." });
+});
 
 // 4. Criar nova categoria no PostgreSQL
 app.post("/api/admin/categorias", async (req, res) => {
