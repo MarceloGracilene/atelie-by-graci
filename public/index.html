@@ -124,6 +124,30 @@
             "
           />
         </div>
+        <div class="grid-2" style="margin-bottom: 12px">
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="tabela-padrao">📏 Tabela Padrão</label>
+            <select id="tabela-padrao">
+              <option value="">-- Sob Medida --</option>
+              <option value="36">Manequim 36 (PP)</option>
+              <option value="38">Manequim 38 (P)</option>
+              <option value="40">Manequim 40 (M)</option>
+              <option value="42">Manequim 42 (G)</option>
+              <option value="44">Manequim 44 (GG)</option>
+              <option value="46">Manequim 46 (XG)</option>
+              <option value="48">Manequim 48 (XXG)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0">
+            <label for="ajuste-caimento">👗 Caimento / Folga</label>
+            <select id="ajuste-caimento">
+              <option value="0">Padrão do Molde</option>
+              <option value="-2">Justinho (-2 cm)</option>
+              <option value="4">Confortável (+4 cm)</option>
+              <option value="8">Soltinho (+8 cm)</option>
+            </select>
+          </div>
+        </div>
 
         <form id="form-molde">
           <div class="form-group">
@@ -169,16 +193,6 @@
             Calculando metragem...
           </p>
         </div>
-
-        <div class="info-card">
-          <strong>📏 Resumo Técnico:</strong>
-          <p id="resumo-calculo">Aguardando geração...</p>
-          <hr style="border: 0; border-top: 1px solid #fbcfe8; margin: 8px 0" />
-          <strong>🧵 Consumo Estimado de Tecido:</strong>
-          <p id="consumo-tecido" style="color: #9d174d; font-weight: 700">
-            Calculando metragem...
-          </p>
-        </div>
       </aside>
 
       <!-- Mesa CAD -->
@@ -197,6 +211,20 @@
             title="Medir distância entre 2 pontos"
           >
             📏 Fita Métrica
+          </button>
+          <button
+            id="btn-abrir-previa"
+            class="tool-btn"
+            title="Ver roupa vestida no manequim"
+          >
+            👗 Prévia no Manequim
+          </button>
+          <button
+            id="toggle-projetor"
+            class="tool-btn"
+            title="Alto contraste com grade de calibração para projetor de mesa"
+          >
+            📽️ Projetor
           </button>
 
           <button id="zoom-out" class="tool-btn">➖</button>
@@ -252,6 +280,85 @@
             <g id="layer-moldes"></g>
           </svg>
         </div>
+        <!-- MODAL DE PRÉVIA VIRTUAL NO MANEQUIM -->
+        <div id="modal-previa" class="previa-overlay">
+          <div class="previa-card">
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: 100%;
+                gap: 8px;
+              "
+            >
+              <div class="previa-aviso">
+                Prévia virtual — confirme na prova em tecido
+              </div>
+              <button
+                id="fechar-previa"
+                class="btn-secondary"
+                style="padding: 6px 10px; background: #fff"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 0.8rem;
+                color: #57534e;
+              "
+            >
+              <span>Cor do tecido:</span>
+              <input
+                type="color"
+                id="cor-tecido-previa"
+                value="#15803d"
+                style="
+                  width: 32px;
+                  height: 24px;
+                  border: none;
+                  cursor: pointer;
+                  background: none;
+                "
+              />
+            </div>
+
+            <div class="previa-palco">
+              <div
+                id="palco-3d"
+                style="
+                  width: 240px;
+                  height: 320px;
+                  cursor: grab;
+                  touch-action: none;
+                "
+              ></div>
+              <div id="etiquetas-folga" class="etiquetas-folga"></div>
+            </div>
+
+            <div class="previa-angulos">
+              <button
+                type="button"
+                class="btn-angulo active"
+                data-angulo="frente"
+              >
+                Frente
+              </button>
+              <button type="button" class="btn-angulo" data-angulo="lado">
+                Lado
+              </button>
+              <button type="button" class="btn-angulo" data-angulo="costas">
+                Costas
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div id="regua-info" class="regua-badge">
           📏 Toque em dois pontos do molde para medir
         </div>
@@ -264,8 +371,73 @@
       </button>
       <button class="nav-btn" data-target="panel-cad">✂️ Ver Molde</button>
     </nav>
+    <!-- ANIMAÇÃO DE PROGRESSO: MÁQUINA DE COSTURA -->
+    <div id="loader-costura" class="loader-costura-overlay">
+      <svg
+        class="maquina-svg"
+        width="140"
+        height="100"
+        viewBox="0 0 140 100"
+        fill="none"
+      >
+        <!-- Base da máquina -->
+        <rect x="15" y="76" width="110" height="12" rx="6" fill="#be185d" />
+        <!-- Corpo da máquina -->
+        <path
+          d="M 95 76 L 95 36 Q 95 24, 82 24 L 36 24 Q 24 24, 24 38 L 24 52 L 42 52 L 42 42 L 76 42 L 76 76 Z"
+          fill="#f43f5e"
+        />
+        <!-- Carretel de linha no topo -->
+        <rect x="64" y="12" width="10" height="12" rx="2" fill="#fbbf24" />
+        <line
+          x1="69"
+          y1="12"
+          x2="33"
+          y2="50"
+          stroke="#be185d"
+          stroke-width="1.2"
+        />
+        <!-- Volante girando -->
+        <circle
+          class="volante"
+          cx="108"
+          cy="46"
+          r="14"
+          stroke="#9d174d"
+          stroke-width="4"
+          fill="#fce7f3"
+        />
+        <!-- Agulha subindo e descendo -->
+        <g class="agulha">
+          <rect x="31" y="52" width="4" height="10" fill="#475569" />
+          <line
+            x1="33"
+            y1="62"
+            x2="33"
+            y2="74"
+            stroke="#1e293b"
+            stroke-width="1.8"
+          />
+        </g>
+        <!-- Tecido e costura correndo -->
+        <line
+          x1="10"
+          y1="75"
+          x2="60"
+          y2="75"
+          class="ponto-linha"
+          stroke="#be185d"
+          stroke-width="2.5"
+        />
+      </svg>
+      <strong
+        id="loader-costura-texto"
+        style="color: #be185d; font-size: 0.95rem"
+      >
+        Costurando seu molde sob medida...
+      </strong>
+    </div>
 
-    <script src="https://cloudflare.com"></script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

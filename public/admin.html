@@ -315,6 +315,24 @@
               >
               <div id="lista-campos-check" class="campos-check"></div>
             </div>
+            <div class="form-group">
+              <label
+                >Valores Iniciais da Modelagem (Opcional — ex:
+                <code>{"bocaCalca": 68}</code> ou
+                <code>{"evase": 14}</code>)</label
+              >
+              <input
+                type="text"
+                id="molde-params"
+                placeholder='Ex: {"bocaCalca": 68}'
+                style="
+                  padding: 10px;
+                  border: 1px solid var(--border);
+                  border-radius: 8px;
+                  font-family: monospace;
+                "
+              />
+            </div>
 
             <button type="submit" class="btn-primary">
               💾 Salvar Molde no PostgreSQL
@@ -464,6 +482,10 @@
         document.getElementById("molde-codigo").value = m.codigo;
         document.getElementById("molde-nome").value = m.nome;
         document.getElementById("molde-motor").value = m.arquivo_motor;
+        document.getElementById("molde-params").value =
+          m.parametros_padrao && Object.keys(m.parametros_padrao).length
+            ? JSON.stringify(m.parametros_padrao)
+            : "";
 
         listaCheck.querySelectorAll('input[type="checkbox"]').forEach((chk) => {
           chk.checked = (m.campos || []).includes(chk.value);
@@ -555,6 +577,19 @@
           ].map((i) => i.value);
           if (camposSelecionados.length === 0)
             return alert("Marque pelo menos uma medida!");
+          let parametros_padrao = {};
+          const rawParams = document
+            .getElementById("molde-params")
+            .value.trim();
+          if (rawParams) {
+            try {
+              parametros_padrao = JSON.parse(rawParams);
+            } catch {
+              return alert(
+                '❌ Formato JSON inválido nos Valores Iniciais! Ex: {"bocaCalca": 68}',
+              );
+            }
+          }
 
           const res = await fetch("/api/admin/moldes", {
             method: "POST",
@@ -566,8 +601,10 @@
               nome: document.getElementById("molde-nome").value,
               arquivo_motor: document.getElementById("molde-motor").value,
               campos: camposSelecionados,
+              parametros_padrao,
             }),
           });
+
           if (res.ok) {
             alert(
               "✅ Molde salvo no catálogo do PostgreSQL! Já está disponível no app.",

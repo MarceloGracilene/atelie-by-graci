@@ -57,6 +57,56 @@
         margin-top: 16px;
         line-height: 1.5;
       }
+      .loader-login {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+      }
+      .loader-login.ativo {
+        display: flex;
+      }
+      .maquina-svg .agulha {
+        animation: costurarAgulha 0.28s infinite alternate ease-in-out;
+      }
+      .maquina-svg .volante {
+        transform-origin: 108px 46px;
+        animation: girarVolante 0.6s infinite linear;
+      }
+      .maquina-svg .ponto-linha {
+        stroke-dasharray: 6 4;
+        animation: correrPonto 0.5s infinite linear;
+      }
+      @keyframes costurarAgulha {
+        0% {
+          transform: translateY(0px);
+        }
+        100% {
+          transform: translateY(10px);
+        }
+      }
+      @keyframes girarVolante {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      @keyframes correrPonto {
+        0% {
+          stroke-dashoffset: 20;
+        }
+        100% {
+          stroke-dashoffset: 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -167,6 +217,62 @@
         P/M/G/GG e clientes ilimitadas.
       </div>
     </div>
+    <div id="loader-login" class="loader-login">
+      <svg
+        class="maquina-svg"
+        width="140"
+        height="100"
+        viewBox="0 0 140 100"
+        fill="none"
+      >
+        <rect x="15" y="76" width="110" height="12" rx="6" fill="#be185d" />
+        <path
+          d="M 95 76 L 95 36 Q 95 24, 82 24 L 36 24 Q 24 24, 24 38 L 24 52 L 42 52 L 42 42 L 76 42 L 76 76 Z"
+          fill="#f43f5e"
+        />
+        <rect x="64" y="12" width="10" height="12" rx="2" fill="#fbbf24" />
+        <line
+          x1="69"
+          y1="12"
+          x2="33"
+          y2="50"
+          stroke="#be185d"
+          stroke-width="1.2"
+        />
+        <circle
+          class="volante"
+          cx="108"
+          cy="46"
+          r="14"
+          stroke="#9d174d"
+          stroke-width="4"
+          fill="#fce7f3"
+        />
+        <g class="agulha">
+          <rect x="31" y="52" width="4" height="10" fill="#475569" />
+          <line
+            x1="33"
+            y1="62"
+            x2="33"
+            y2="74"
+            stroke="#1e293b"
+            stroke-width="1.8"
+          />
+        </g>
+        <line
+          x1="10"
+          y1="75"
+          x2="60"
+          y2="75"
+          class="ponto-linha"
+          stroke="#be185d"
+          stroke-width="2.5"
+        />
+      </svg>
+      <strong id="loader-login-texto" style="color: #be185d; font-size: 0.95rem"
+        >Abrindo o seu ateliê de modelagem...</strong
+      >
+    </div>
 
     <script>
       const tabLogin = document.getElementById("tab-login");
@@ -201,7 +307,12 @@
         const data = await res.json();
         if (res.ok) {
           localStorage.setItem("atelie_usuario", JSON.stringify(data));
-          window.location.href = "/index.html";
+          document.getElementById("loader-login-texto").textContent =
+            `Bem-vinda, ${data.nome}! Preparando sua mesa CAD...`;
+          document.getElementById("loader-login").classList.add("ativo");
+          setTimeout(() => {
+            window.location.href = "/index.html";
+          }, 1100);
         } else {
           alert("❌ " + data.erro);
         }
@@ -222,7 +333,12 @@
         if (res.ok) {
           localStorage.setItem("atelie_usuario", JSON.stringify(data));
           alert("🎉 Bem-vinda ao Ateliê by Graci, " + data.nome + "!");
-          window.location.href = "/index.html";
+          document.getElementById("loader-login-texto").textContent =
+            `Bem-vinda, ${data.nome}! Preparando sua mesa CAD...`;
+          document.getElementById("loader-login").classList.add("ativo");
+          setTimeout(() => {
+            window.location.href = "/index.html";
+          }, 1100);
         } else {
           alert("❌ " + data.erro);
         }
