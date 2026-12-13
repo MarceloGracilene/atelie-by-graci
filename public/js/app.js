@@ -266,7 +266,11 @@ function renderizarCamposDoMolde() {
   const medidasSalvas = cliente ? cliente.medidas : {};
 
   camposDinamicos.innerHTML = "";
-  moldeSelecionado.campos.forEach((campoKey) => {
+  const ordemUniversal = Object.keys(LABELS_CAMPOS);
+  const camposOrdenados = [...moldeSelecionado.campos].sort(
+    (a, b) => ordemUniversal.indexOf(a) - ordemUniversal.indexOf(b),
+  );
+  camposOrdenados.forEach((campoKey) => {
     const info = LABELS_CAMPOS[campoKey];
     if (!info) return;
     const valorAtual =

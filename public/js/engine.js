@@ -26,7 +26,14 @@ export const CATALOGO_MOLDES = [
     id: "corpete",
     categoria: "Blusas e Corpos",
     nome: "Corpo / Blusa Base",
-    campos: ["busto", "cintura", "ombro", "compBlusa"],
+    campos: [
+      "busto",
+      "cintura",
+      "costas",
+      "altBusto",
+      "entreSeios",
+      "compBlusa",
+    ],
   },
   {
     id: "vestido_tubinho",
@@ -37,7 +44,9 @@ export const CATALOGO_MOLDES = [
       "cintura",
       "quadril",
       "altQuadril",
-      "ombro",
+      "costas",
+      "altBusto",
+      "entreSeios",
       "compVestido",
     ],
   },
@@ -45,8 +54,18 @@ export const CATALOGO_MOLDES = [
     id: "vestido_evase",
     categoria: "Vestidos",
     nome: "Vestido Evasê / A-Line",
-    campos: ["busto", "cintura", "quadril", "ombro", "compVestido", "evase"],
+    campos: [
+      "busto",
+      "cintura",
+      "quadril",
+      "costas",
+      "altBusto",
+      "entreSeios",
+      "compVestido",
+      "evase",
+    ],
   },
+
   {
     id: "calca",
     categoria: "Calças e Shorts",
@@ -104,100 +123,131 @@ export const CATALOGO_MOLDES = [
 ];
 
 export const LABELS_CAMPOS = {
-  cintura: {
-    label: "Cintura (cm)",
-    padrao: 72,
-    dica: "Passe a fita métrica na parte mais fina da cintura (cerca de 2 dedos acima do umbigo), sem apertar.",
+  // 1. PESCOÇO, OMBROS E TRONCO SUPERIOR (Horizontais de cima para baixo)
+  pescoco: {
+    label: "1. Contorno Pescoço (cm)",
+    padrao: 38,
+    dica: "Contorne a base do pescoço deixando 1 dedo de folga para não apertar.",
   },
-  quadril: {
-    label: "Quadril (cm)",
-    padrao: 98,
-    dica: "Contorne a parte mais larga do bumbum/quadril, mantendo a fita bem reta nas costas.",
-  },
-  altQuadril: {
-    label: "Altura Quadril (cm)",
-    padrao: 20,
-    dica: "Meça pela lateral do corpo, desde a linha da cintura até a parte mais alta do quadril.",
-  },
-  compSaia: {
-    label: "Comp. Saia (cm)",
-    padrao: 60,
-    dica: "Meça da cintura até o comprimento desejado da barra (ex: acima ou abaixo do joelho).",
-  },
-  evase: {
-    label: "Abertura Evasê (cm)",
-    padrao: 6,
-    dica: "Quanto você quer abrir a mais na barra de cada lado para dar movimento à saia.",
-  },
-  busto: {
-    label: "Busto (cm)",
-    padrao: 92,
-    dica: "Passe a fita nas costas, passando por baixo dos braços e sobre a parte mais alta dos seios.",
+  costas: {
+    label: "2. Largura Costas (cm)",
+    padrao: 36,
+    dica: "Meça nas costas de um ossinho do ombro até o outro ossinho (peça ajuda se precisar).",
   },
   ombro: {
-    label: "Ombro (cm)",
+    label: "3. Ombro (cm)",
     padrao: 12,
     dica: "Meça da base do pescoço até o ossinho da ponta do ombro onde começa o braço.",
   },
+  busto: {
+    label: "4. Busto (cm)",
+    padrao: 92,
+    dica: "Use um sutiã firme e passe a fita reta nas costas e sobre a parte mais alta dos seios.",
+  },
+  entreSeios: {
+    label: "5. Entre-Seios (cm)",
+    padrao: 18,
+    dica: "Meça na horizontal de um mamilo até o outro (define o lugar exato da pence).",
+  },
+
+  // 2. CINTURA E QUADRIL (Horizontais)
+  cintura: {
+    label: "6. Cintura (cm)",
+    padrao: 72,
+    dica: "Passe a fita na parte mais fina da cintura (2 dedos acima do umbigo), sem murchar a barriga.",
+  },
+  quadril: {
+    label: "7. Quadril (cm)",
+    padrao: 98,
+    dica: "Contorne a parte mais larga do bumbum, mantendo a fita bem reta na frente e atrás.",
+  },
+
+  // 3. ALTURAS DO CORPO (Verticais a partir do ombro/pescoço)
+  altBusto: {
+    label: "8. Altura do Busto (cm)",
+    padrao: 26,
+    dica: "Do encontro do pescoço com o ombro descendo reto até a ponta do seio.",
+  },
   compBlusa: {
-    label: "Comp. Blusa (cm)",
-    padrao: 58,
-    dica: "Meça do ponto mais alto do ombro (ao lado do pescoço) descendo pelo busto até a barra.",
+    label: "9. Altura Cintura / Blusa (cm)",
+    padrao: 42,
+    dica: "Do ombro (ao lado do pescoço), passando pelo seio, até a linha marcada da cintura (ou barra da blusa).",
   },
   compVestido: {
-    label: "Comp. Vestido (cm)",
+    label: "10. Comp. Vestido (cm)",
     padrao: 98,
-    dica: "Meça do ombro (ao lado do pescoço), passando pelo busto, até a altura da barra do vestido.",
+    dica: "Do ombro (ao lado do pescoço), passando pelo seio, até a altura desejada da barra.",
+  },
+
+  // 4. ALTURAS E COMPRIMENTOS INFERIORES (Verticais a partir da cintura)
+  altQuadril: {
+    label: "11. Altura Quadril (cm)",
+    padrao: 20,
+    dica: "Pela lateral do corpo, da linha da cintura até a parte mais alta/larga do quadril.",
   },
   altGancho: {
-    label: "Altura Gancho (cm)",
+    label: "12. Altura Gancho (cm)",
     padrao: 26,
-    dica: "Com a cliente sentada em uma cadeira reta, meça na lateral da cintura até o assento da cadeira.",
+    dica: "Sentada em uma cadeira reta, meça na lateral da cintura até o assento da cadeira.",
   },
-  compCalca: {
-    label: "Comp. Calça (cm)",
-    padrao: 102,
-    dica: "Meça pela lateral da perna, da cintura até o osso do tornozelo ou comprimento desejado.",
-  },
-  bocaCalca: {
-    label: "Largura Boca (cm)",
-    padrao: 40,
-    dica: "Contorno total da abertura da barra da calça (ex: 36cm ajustada, 42cm reta, 55cm pantalona).",
+  compSaia: {
+    label: "13. Comp. Saia (cm)",
+    padrao: 60,
+    dica: "Da cintura até o comprimento desejado da barra (ex: acima ou abaixo do joelho).",
   },
   compShort: {
-    label: "Comp. Short (cm)",
+    label: "14. Comp. Short (cm)",
     padrao: 38,
-    dica: "Meça pela lateral, da cintura até a altura desejada na coxa.",
+    dica: "Pela lateral, da cintura até a altura desejada na coxa.",
+  },
+  compCalca: {
+    label: "15. Comp. Calça (cm)",
+    padrao: 102,
+    dica: "Pela lateral da perna, da cintura até o ossinho do tornozelo (ou barra desejada).",
+  },
+  bocaCalca: {
+    label: "16. Largura Boca (cm)",
+    padrao: 40,
+    dica: "Contorno total da barra da calça (ex: 36cm ajustada, 42cm reta, 68cm pantalona).",
+  },
+  evase: {
+    label: "17. Abertura Evasê (cm)",
+    padrao: 6,
+    dica: "Quanto abrir a mais na barra de cada lado para dar roda/movimento à peça.",
+  },
+
+  // 5. BRAÇOS E MANGAS
+  largBraco: {
+    label: "18. Contorno Braço (cm)",
+    padrao: 30,
+    dica: "Contorne a parte mais cheinha do braço (bíceps) com o braço relaxado.",
   },
   compManga: {
-    label: "Comp. Manga (cm)",
+    label: "19. Comp. Manga Longa (cm)",
     padrao: 58,
-    dica: "Com o braço levemente dobrado, meça da ponta do ombro passando pelo cotovelo até o pulso.",
-  },
-  punho: {
-    label: "Punho (cm)",
-    padrao: 22,
-    dica: "Contorne o pulso com folga suficiente para a mão passar confortavelmente.",
+    dica: "Com o braço levemente dobrado, meça do ossinho do ombro passando pelo cotovelo até o pulso.",
   },
   compMangaCurta: {
-    label: "Comp. Manga Curta (cm)",
+    label: "20. Comp. Manga Curta (cm)",
     padrao: 22,
-    dica: "Meça da ponta do ombro descendo pelo braço até a altura desejada (ex: meio do bíceps).",
+    dica: "Do ossinho do ombro descendo pelo braço até o comprimento desejado.",
+  },
+  punho: {
+    label: "21. Punho (cm)",
+    padrao: 22,
+    dica: "Contorne o pulso com folga confortável para passar a mão.",
   },
   bocaManga: {
-    label: "Boca da Manga (cm)",
+    label: "22. Boca Manga Curta (cm)",
     padrao: 32,
-    dica: "Contorne o braço na altura onde a manga curta vai terminar, deixando 2 dedos de folga.",
+    dica: "Contorne o braço onde a manga curta termina, deixando 2 dedos de folga.",
   },
-  pescoco: {
-    label: "Contorno Pescoço (cm)",
-    padrao: 38,
-    dica: "Contorne a base do pescoço deixando 1 dedo de folga para o colarinho não apertar.",
-  },
+
+  // 6. GOLAS E INFANTIL
   larguraGola: {
-    label: "Largura da Gola (cm)",
+    label: "23. Largura Gola (cm)",
     padrao: 7,
-    dica: "Altura da gola dobrada nas costas (padrão camisaria fica entre 6 cm e 8 cm).",
+    dica: "Altura da gola dobrada nas costas (padrão fica entre 6 cm e 8 cm).",
   },
   toraxInfantil: {
     label: "Tórax Infantil (cm)",
@@ -212,12 +262,12 @@ export const LABELS_CAMPOS = {
   ombroInfantil: {
     label: "Ombro Infantil (cm)",
     padrao: 9,
-    dica: "Meça da base do pescoço até o ossinho do ombro da criança.",
+    dica: "Da base do pescoço até o ossinho do ombro da criança.",
   },
   compInfantil: {
     label: "Comp. Blusa Inf. (cm)",
     padrao: 42,
-    dica: "Meça do ombro ao lado do pescoço até a altura do quadril da criança.",
+    dica: "Do ombro ao lado do pescoço até a altura do quadril da criança.",
   },
 };
 
@@ -435,68 +485,80 @@ function calcularSaiaGode(m) {
   };
 }
 
-// --- 4. CORPO / BLUSA BASE ---
+// --- 4. CORPO / BLUSA BASE (MODELAGEM PLANA BRASILEIRA — VÍDEO MINHA MÃE COSTURA) ---
 function calcularCorpoBase(m) {
-  const busto = m.busto * 10,
-    cintura = m.cintura * 10,
-    ombro = m.ombro * 10,
-    compBlusa = m.compBlusa * 10;
+  const busto = (m.busto || 90) * 10;
+  const cintura = (m.cintura || 72) * 10;
+  const costas = (m.costas || Math.round((m.busto || 90) * 0.4)) * 10;
+  const altBusto = (m.altBusto || 26) * 10;
+  const entreSeios = (m.entreSeios || 18) * 10;
+  const compBlusa = (m.compBlusa || 58) * 10;
   const margem = m.incluirMargem ? 15 : 0;
-  const largBusto = busto / 4 + 15,
-    largCint = cintura / 4 + 25,
-    altCava = busto / 6 + 70,
-    largDecote = busto / 12 + 10;
 
-  const costas = criarPecaCorpo({
+  const meioCostas = costas / 2;
+  const altCava = meioCostas + 50; // Metade das costas + 5cm
+  const largDecote = Math.round(meioCostas / 3); // 1/3 da metade das costas
+  const largBusto = busto / 4;
+  const largCint = cintura / 4 + 30; // +3cm para pence de cintura
+  const xPence = entreSeios / 2;
+
+  const costasPeca = criarPecaCorpoTradicional({
     nome: "BLUSA COSTAS (Dobra)",
     x: 20,
     y: 20,
     largBusto,
     largCint,
-    ombro,
+    meioCostas,
     compBlusa,
     altCava,
     largDecote,
-    profDecote: 25,
-    quedaOmbro: 30,
+    profDecote: 20, // 2cm decote costas
+    quedaOmbro: 40, // 4cm caída de ombro
+    xPence,
+    altBusto,
     margem,
     isFrente: false,
   });
-  const frente = criarPecaCorpo({
+
+  const frentePeca = criarPecaCorpoTradicional({
     nome: "BLUSA FRENTE (Dobra)",
-    x: largBusto + 90,
+    x: largBusto + 100,
     y: 20,
     largBusto,
     largCint,
-    ombro,
-    compBlusa,
+    meioCostas,
+    compBlusa: compBlusa + 30, // +3cm na frente para compensar o fechamento da pence de busto!
     altCava,
     largDecote,
-    profDecote: largDecote + 10,
-    quedaOmbro: 35,
+    profDecote: largDecote, // Decote redondo proporcional
+    quedaOmbro: 40,
+    xPence,
+    altBusto,
     margem,
     isFrente: true,
   });
 
   return {
-    pecas: [costas, frente],
-    resumo: `1/4 Busto: ${(largBusto / 10).toFixed(1)}cm | Altura Cava: ${(altCava / 10).toFixed(1)}cm`,
+    pecas: [costasPeca, frentePeca],
+    resumo: `1/4 Busto: ${(largBusto / 10).toFixed(1)}cm | Cava (1/2 Costas+5): ${(altCava / 10).toFixed(1)}cm | Pence Busto: 3cm`,
   };
 }
 
-function criarPecaCorpo(c) {
+function criarPecaCorpoTradicional(c) {
   const {
     nome,
     x,
     y,
     largBusto,
     largCint,
-    ombro,
+    meioCostas,
     compBlusa,
     altCava,
     largDecote,
     profDecote,
     quedaOmbro,
+    xPence,
+    altBusto,
     margem,
     isFrente,
   } = c;
@@ -505,7 +567,7 @@ function criarPecaCorpo(c) {
   const pontos = {
     decoteCentro: { x: cx, y: y + profDecote },
     decoteOmbro: { x: cx + dir * largDecote, y },
-    pontaOmbro: { x: cx + dir * (largDecote + ombro), y: y + quedaOmbro },
+    pontaOmbro: { x: cx + dir * meioCostas, y: y + quedaOmbro },
     cavaLateral: { x: cx + dir * largBusto, y: y + altCava },
     barraLateral: { x: cx + dir * largCint, y: y + compBlusa },
     barraCentro: { x: cx, y: y + compBlusa },
@@ -522,9 +584,38 @@ function criarPecaCorpo(c) {
     labelPos: {},
     recalcularPath() {
       const p = this.pontos;
-      this.pathContorno = `M ${p.decoteCentro.x} ${p.decoteCentro.y} Q ${p.decoteOmbro.x} ${p.decoteCentro.y}, ${p.decoteOmbro.x} ${p.decoteOmbro.y} L ${p.pontaOmbro.x} ${p.pontaOmbro.y} Q ${p.pontaOmbro.x - dir * 15} ${p.cavaLateral.y}, ${p.cavaLateral.x} ${p.cavaLateral.y} L ${p.barraLateral.x} ${p.barraLateral.y} L ${p.barraCentro.x} ${p.barraCentro.y} Z`;
-      const meioX = (p.barraCentro.x + p.barraLateral.x) / 2;
-      this.pathPence = `M ${meioX - 10} ${p.barraCentro.y - 30} L ${meioX} ${p.cavaLateral.y + 35} L ${meioX + 10} ${p.barraCentro.y - 30} L ${meioX} ${p.barraCentro.y - 10} Z`;
+      // Na Frente, entra 1.5cm (15mm) no meio da cava para acomodar o seio
+      const entradaCava = isFrente ? 15 : 0;
+      const ctrlCavaX = p.pontaOmbro.x - dir * entradaCava;
+      const ctrlCavaY = (p.pontaOmbro.y + p.cavaLateral.y) * 0.58;
+
+      this.pathContorno = `
+        M ${p.decoteCentro.x} ${p.decoteCentro.y}
+        Q ${p.decoteOmbro.x} ${p.decoteCentro.y}, ${p.decoteOmbro.x} ${p.decoteOmbro.y}
+        L ${p.pontaOmbro.x} ${p.pontaOmbro.y}
+        Q ${ctrlCavaX} ${ctrlCavaY}, ${p.cavaLateral.x} ${p.cavaLateral.y}
+        L ${p.barraLateral.x} ${p.barraLateral.y}
+        L ${p.barraCentro.x} ${p.barraCentro.y}
+        Z
+      `;
+
+      // Pence de cintura (3cm) posicionada na metade do entre-seios
+      const px = p.barraCentro.x + dir * xPence;
+      const yBustoReal = y + altBusto;
+      const yTopoPence = isFrente
+        ? Math.max(yBustoReal + 25, p.barraCentro.y - 110)
+        : p.barraCentro.y - 135;
+
+      let pences = `M ${px - 15} ${p.barraCentro.y} L ${px} ${yTopoPence} L ${px + 15} ${p.barraCentro.y}`;
+
+      // Na Frente, adiciona também a Pence Lateral de Busto (3cm) apontando para o mamilo
+      if (isFrente) {
+        const yPenceBusto = p.cavaLateral.y + 30;
+        const xPontaBusto = px - dir * 25; // Para 2.5cm antes do bico do busto
+        pences += ` M ${p.cavaLateral.x} ${yPenceBusto} L ${xPontaBusto} ${yBustoReal} L ${p.cavaLateral.x - dir * 2} ${yPenceBusto + 30}`;
+      }
+
+      this.pathPence = pences;
       this.linhaAuxiliar = {
         x1: p.decoteCentro.x,
         y1: p.cavaLateral.y,
@@ -544,34 +635,42 @@ function criarPecaCorpo(c) {
   return peca;
 }
 
-// --- 5 & 6. VESTIDO TUBINHO / EVASÊ ---
+// --- 5 & 6. VESTIDO TUBINHO / EVASÊ (USANDO A MESMA BASE SUPERIOR TRADICIONAL) ---
 function calcularVestidoBase(m, evase) {
-  const busto = m.busto * 10,
-    cintura = m.cintura * 10,
-    quadril = m.quadril * 10,
-    ombro = m.ombro * 10,
-    comp = m.compVestido * 10;
+  const busto = (m.busto || 90) * 10;
+  const cintura = (m.cintura || 72) * 10;
+  const quadril = (m.quadril || 98) * 10;
+  const costas = (m.costas || Math.round((m.busto || 90) * 0.4)) * 10;
+  const altBusto = (m.altBusto || 26) * 10;
+  const entreSeios = (m.entreSeios || 18) * 10;
+  const comp = (m.compVestido || 98) * 10;
   const altQuad = (m.altQuadril || 20) * 10;
   const margem = m.incluirMargem ? 15 : 0;
-  const largBusto = busto / 4 + 15,
-    largCint = cintura / 4 + 25,
-    largQuad = quadril / 4 + 10;
-  const altCava = busto / 6 + 70,
-    altCintura = busto / 4 + 180,
-    largDecote = busto / 12 + 10;
+
+  const meioCostas = costas / 2;
+  const largBusto = busto / 4;
+  const largCint = cintura / 4 + 30;
+  const largQuad = quadril / 4;
+  const altCava = meioCostas + 50;
+  const altCintura = altBusto + 140;
+  const largDecote = Math.round(meioCostas / 3);
+  const xPence = entreSeios / 2;
 
   const criarVestido = (nome, profDecote, isFrente, xOff) => {
     const cx = isFrente ? xOff + largQuad : xOff;
     const dir = isFrente ? -1 : 1;
+    const compFinal = isFrente ? comp + 30 : comp; // Compensa pence de busto na frente
+    const cintY = 20 + (isFrente ? altCintura + 30 : altCintura);
+
     const pontos = {
       decoteCentro: { x: cx, y: 20 + profDecote },
       decoteOmbro: { x: cx + dir * largDecote, y: 20 },
-      pontaOmbro: { x: cx + dir * (largDecote + ombro), y: 50 },
+      pontaOmbro: { x: cx + dir * meioCostas, y: 60 },
       cavaLateral: { x: cx + dir * largBusto, y: 20 + altCava },
-      cinturaLateral: { x: cx + dir * largCint, y: 20 + altCintura },
-      quadrilLateral: { x: cx + dir * largQuad, y: 20 + altCintura + altQuad },
-      barraLateral: { x: cx + dir * (largQuad + evase), y: 20 + comp },
-      barraCentro: { x: cx, y: 20 + comp },
+      cinturaLateral: { x: cx + dir * largCint, y: cintY },
+      quadrilLateral: { x: cx + dir * largQuad, y: cintY + altQuad },
+      barraLateral: { x: cx + dir * (largQuad + evase), y: 20 + compFinal },
+      barraCentro: { x: cx, y: 20 + compFinal },
     };
     const peca = {
       nome,
@@ -584,9 +683,28 @@ function calcularVestidoBase(m, evase) {
       labelPos: {},
       recalcularPath() {
         const p = this.pontos;
-        this.pathContorno = `M ${p.decoteCentro.x} ${p.decoteCentro.y} Q ${p.decoteOmbro.x} ${p.decoteCentro.y}, ${p.decoteOmbro.x} ${p.decoteOmbro.y} L ${p.pontaOmbro.x} ${p.pontaOmbro.y} Q ${p.pontaOmbro.x - dir * 15} ${p.cavaLateral.y}, ${p.cavaLateral.x} ${p.cavaLateral.y} L ${p.cinturaLateral.x} ${p.cinturaLateral.y} Q ${p.quadrilLateral.x} ${p.cinturaLateral.y + altQuad * 0.4}, ${p.quadrilLateral.x} ${p.quadrilLateral.y} L ${p.barraLateral.x} ${p.barraLateral.y} L ${p.barraCentro.x} ${p.barraCentro.y} Z`;
-        const meioX = (p.barraCentro.x + p.cinturaLateral.x) / 2;
-        this.pathPence = `M ${meioX - 12} ${p.cinturaLateral.y} L ${meioX} ${p.cinturaLateral.y - 110} L ${meioX + 12} ${p.cinturaLateral.y} L ${meioX} ${p.cinturaLateral.y + 120} Z`;
+        const entradaCava = isFrente ? 15 : 0;
+        const ctrlCavaX = p.pontaOmbro.x - dir * entradaCava;
+        const ctrlCavaY = (p.pontaOmbro.y + p.cavaLateral.y) * 0.58;
+
+        this.pathContorno = `
+          M ${p.decoteCentro.x} ${p.decoteCentro.y}
+          Q ${p.decoteOmbro.x} ${p.decoteCentro.y}, ${p.decoteOmbro.x} ${p.decoteOmbro.y}
+          L ${p.pontaOmbro.x} ${p.pontaOmbro.y}
+          Q ${ctrlCavaX} ${ctrlCavaY}, ${p.cavaLateral.x} ${p.cavaLateral.y}
+          L ${p.cinturaLateral.x} ${p.cinturaLateral.y}
+          Q ${p.quadrilLateral.x} ${p.cinturaLateral.y + altQuad * 0.4}, ${p.quadrilLateral.x} ${p.quadrilLateral.y}
+          L ${p.barraLateral.x} ${p.barraLateral.y}
+          L ${p.barraCentro.x} ${p.barraCentro.y}
+          Z
+        `;
+        const px = p.barraCentro.x + dir * xPence;
+        let pences = `M ${px - 15} ${p.cinturaLateral.y} L ${px} ${p.cinturaLateral.y - 105} L ${px + 15} ${p.cinturaLateral.y} L ${px} ${p.cinturaLateral.y + 115} Z`;
+        if (isFrente) {
+          const yPenceBusto = p.cavaLateral.y + 30;
+          pences += ` M ${p.cavaLateral.x} ${yPenceBusto} L ${px - dir * 25} ${20 + altBusto} L ${p.cavaLateral.x - dir * 2} ${yPenceBusto + 30}`;
+        }
+        this.pathPence = pences;
         this.linhaAuxiliar = {
           x1: p.decoteCentro.x,
           y1: p.cinturaLateral.y,
@@ -606,16 +724,16 @@ function calcularVestidoBase(m, evase) {
     return peca;
   };
 
-  const costas = criarVestido("VESTIDO COSTAS (2x)", 25, false, 20);
+  const costasVestido = criarVestido("VESTIDO COSTAS (2x)", 20, false, 20);
   const frente = criarVestido(
     "VESTIDO FRENTE (Dobra)",
-    largDecote + 15,
+    largDecote,
     true,
     largQuad + evase + 160,
   );
   return {
-    pecas: [costas, frente],
-    resumo: `Busto: ${busto / 10}cm | Cintura: ${cintura / 10}cm | Quadril: ${quadril / 10}cm`,
+    pecas: [costasVestido, frente],
+    resumo: `Busto: ${busto / 10}cm | Cintura: ${cintura / 10}cm | Quadril: ${quadril / 10}cm | Pence Busto: 3cm`,
   };
 }
 
@@ -758,16 +876,22 @@ function criarPernaCalca(c) {
   return peca;
 }
 
-// --- 9, 10 & 11. MANGAS (LONGA, CURTA, BUFANTE) ---
+// --- 9, 10 & 11. MANGAS (LONGA, CURTA, BUFANTE — PROPORCIONAL À CAVA DA BLUSA) ---
 function calcularMangaBase(m, estilo) {
-  const busto = m.busto * 10;
-  const comp = (estilo === "longa" ? m.compManga : m.compMangaCurta) * 10;
-  const boca = (estilo === "curta" ? m.bocaManga : m.punho) * 10;
+  const busto = (m.busto || 90) * 10;
+  const costas = (m.costas || Math.round((m.busto || 90) * 0.4)) * 10;
+  const comp =
+    ((estilo === "longa" ? m.compManga : m.compMangaCurta) ||
+      (estilo === "longa" ? 58 : 22)) * 10;
+  const boca =
+    ((estilo === "curta" ? m.bocaManga : m.punho) ||
+      (estilo === "curta" ? 32 : 22)) * 10;
   const margem = m.incluirMargem ? 15 : 0;
 
   const extraBufante = estilo === "bufante" ? 70 : 0;
-  const largManga = busto / 3 + 40 + extraBufante;
-  const altCabeca = busto / 10 + 45 + (estilo === "bufante" ? 35 : 0);
+  const largManga =
+    (m.largBraco ? m.largBraco * 10 + 40 : busto / 3 + 45) + extraBufante;
+  const altCabeca = Math.round(costas / 3) + (estilo === "bufante" ? 35 : 0);
   const x = 40,
     y = 30;
   const meioX = x + largManga / 2;
@@ -775,10 +899,10 @@ function calcularMangaBase(m, estilo) {
 
   const pontos = {
     topoCabeca: { x: meioX, y },
-    cavaEsq: { x, y: y + altCabeca },
+    cavaEsq: { x, y: y + altCabeca }, // Lado Frente (mais cavado)
     punhoEsq: { x: x + difPunho, y: y + comp },
     punhoDir: { x: x + largManga - difPunho, y: y + comp },
-    cavaDir: { x: x + largManga, y: y + altCabeca },
+    cavaDir: { x: x + largManga, y: y + altCabeca }, // Lado Costas
   };
 
   const nomes = {
@@ -797,7 +921,15 @@ function calcularMangaBase(m, estilo) {
     labelPos: {},
     recalcularPath() {
       const p = this.pontos;
-      this.pathContorno = `M ${p.cavaEsq.x} ${p.cavaEsq.y} C ${p.cavaEsq.x + 30} ${p.topoCabeca.y}, ${p.topoCabeca.x - 40} ${p.topoCabeca.y}, ${p.topoCabeca.x} ${p.topoCabeca.y} C ${p.topoCabeca.x + 40} ${p.topoCabeca.y}, ${p.cavaDir.x - 30} ${p.topoCabeca.y}, ${p.cavaDir.x} ${p.cavaDir.y} L ${p.punhoDir.x} ${p.punhoDir.y} L ${p.punhoEsq.x} ${p.punhoEsq.y} Z`;
+      // Curva da cabeça da manga: Frente (esq) com leve concavidade embaixo e Costas (dir) mais cheia
+      this.pathContorno = `
+        M ${p.cavaEsq.x} ${p.cavaEsq.y}
+        C ${p.cavaEsq.x + 35} ${p.cavaEsq.y + 5}, ${p.topoCabeca.x - 45} ${p.topoCabeca.y}, ${p.topoCabeca.x} ${p.topoCabeca.y}
+        C ${p.topoCabeca.x + 45} ${p.topoCabeca.y}, ${p.cavaDir.x - 25} ${p.topoCabeca.y + 15}, ${p.cavaDir.x} ${p.cavaDir.y}
+        L ${p.punhoDir.x} ${p.punhoDir.y}
+        L ${p.punhoEsq.x} ${p.punhoEsq.y}
+        Z
+      `;
       this.linhaAuxiliar = {
         x1: p.cavaEsq.x,
         y1: p.cavaEsq.y,
@@ -818,7 +950,7 @@ function calcularMangaBase(m, estilo) {
   peca.recalcularPath();
   return {
     pecas: [peca],
-    resumo: `Largura Braço: ${(largManga / 10).toFixed(1)}cm | Cabeça Manga: ${(altCabeca / 10).toFixed(1)}cm`,
+    resumo: `Largura Braço: ${(largManga / 10).toFixed(1)}cm | Cabeça Manga (1/3 Costas): ${(altCabeca / 10).toFixed(1)}cm`,
   };
 }
 
