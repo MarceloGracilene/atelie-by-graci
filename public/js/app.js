@@ -408,6 +408,9 @@ function atualizarMolde(e) {
   document.getElementById("consumo-tecido").textContent = resultado.consumo;
   editor.setPecas(resultado.pecas);
   desenharNoSVG(resultado.pecas, resultado.grades);
+  if (!document.body.classList.contains("modo-projetor")) {
+    enquadrarMoldeNaTela();
+  }
 
   if (window.innerWidth <= 768 && e) {
     ativarAbaMobile("panel-cad");
@@ -638,6 +641,21 @@ function desenharLegendaTecnica() {
 
   layerMoldes.appendChild(gLeg);
 }
+function enquadrarMoldeNaTela() {
+  const bbox = layerMoldes.getBBox();
+  if (!bbox || bbox.width === 0) return;
+  const padX = 25;
+  const padTop = window.innerWidth <= 768 ? 145 : 75;
+  const padBottom = 35;
+  viewBox = {
+    x: bbox.x - padX,
+    y: bbox.y - padTop,
+    w: bbox.width + padX * 2,
+    h: bbox.height + padTop + padBottom,
+  };
+  zoomPercent = Math.round((680 / viewBox.w) * 100);
+  aplicarViewBox();
+}
 
 // Botão Modo Edição
 document.getElementById("toggle-edit").addEventListener("click", function () {
@@ -721,6 +739,14 @@ function ativarAbaMobile(targetId) {
     .forEach((p) => p.classList.remove("active"));
   document.querySelector(`[data-target="${targetId}"]`).classList.add("active");
   document.getElementById(targetId).classList.add("active");
+  if (
+    targetId === "panel-cad" &&
+    !document.body.classList.contains("modo-projetor")
+  ) {
+    requestAnimationFrame(() => {
+      enquadrarMoldeNaTela();
+    });
+  }
 }
 
 document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -931,7 +957,7 @@ function renderizarPreviaManequim() {
   if (grupoManequim3D) cena3D.remove(grupoManequim3D);
 
   grupoManequim3D = new THREE.Group();
-  grupoManequim3D.position.x = -0.45;
+  grupoManequim3D.position.x = -0.68;
   grupoManequim3D.position.y = 0.05;
 
   const corHex = corTecidoInput.value || "#15803d";
