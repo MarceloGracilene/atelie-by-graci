@@ -258,10 +258,10 @@ export function gerarMoldePorTipo(tipo, m) {
 
 // --- 1 & 3. SAIA BASE / LÁPIS ---
 function calcularSaiaBase(m, ajusteBarra) {
-  const cintura = m.cintura * 10;
-  const quadril = m.quadril * 10;
-  const altQuadril = m.altQuadril * 10;
-  const comprimento = m.compSaia * 10;
+  const cintura = (m.cintura || 72) * 10;
+  const quadril = (m.quadril || 98) * 10;
+  const altQuadril = (m.altQuadril || 20) * 10;
+  const comprimento = (m.compSaia || 60) * 10;
   const evase = ajusteBarra !== 0 ? ajusteBarra : (m.evase || 0) * 10;
   const margem = m.incluirMargem ? 15 : 0;
   const largQuad = quadril / 4 + 5;
@@ -284,7 +284,6 @@ function calcularSaiaBase(m, ajusteBarra) {
   const frente = criarPecaSaia({
     nome: "SAIA FRENTE (Dobra)",
     x: 410 + Math.max(0, evase),
-
     y: 20,
     largQuad,
     largCint: cintura / 4 + 20,
@@ -622,12 +621,13 @@ function calcularVestidoBase(m, evase) {
 
 // --- 7 & 8. CALÇA BASE / SHORT ---
 function calcularCalcaBase(m, isShort) {
-  const cintura = m.cintura * 10,
-    quadril = m.quadril * 10,
-    altQuad = m.altQuadril * 10,
-    altGancho = m.altGancho * 10;
-  const comp = (isShort ? m.compShort : m.compCalca) * 10;
-  const boca = isShort ? quadril / 4 + 15 : (m.bocaCalca * 10) / 2;
+  const cintura = (m.cintura || 72) * 10,
+    quadril = (m.quadril || 98) * 10,
+    altQuad = (m.altQuadril || 20) * 10,
+    altGancho = (m.altGancho || 26) * 10;
+  const comp =
+    ((isShort ? m.compShort : m.compCalca) || (isShort ? 38 : 102)) * 10;
+  const boca = isShort ? quadril / 4 + 15 : ((m.bocaCalca || 40) * 10) / 2;
   const margem = m.incluirMargem ? 15 : 0;
 
   const largFrente = quadril / 4;
@@ -1067,5 +1067,82 @@ function calcularSaiaBalao(m) {
   return {
     pecas: [pala, painelExterno, painelForro],
     resumo: `Pala: ${(altPala / 10).toFixed(1)}cm | Saia Ext.: ${(largFranzido / 10).toFixed(1)}x${(compExterno / 10).toFixed(1)}cm | Forro: ${(largForro / 10).toFixed(1)}x${(compForro / 10).toFixed(1)}cm`,
+  };
+}
+// --- 15. INTERPRETADOR UNIVERSAL DE RECEITAS DINÂMICAS DO POSTGRESQL ---
+export function gerarMoldePorReceita(receita, m) {
+  const margem = m.incluirMargem ? 15 : 0;
+  const avaliarExpressao = (expr) => {
+    if (typeof expr === "number") return expr;
+    let formula = String(expr);
+    for (const [chave, valor] of Object.entries(m)) {
+      if (typeof valor === "number") {
+        formula = formula.replace(
+          new RegExp(`\\b${chave}\\b`, "g"),
+          String(valor),
+        );
+      }
+    }
+    try {
+      return Function(`"use strict"; return (${formula})`)();
+    } catch {
+      return 100;
+    }
+  };
+
+  const pecas = (receita.pecas || []).map((pDef, idx) => {
+    const pontos = {};
+    const ordem = [];
+    for (const [nomePt, coords] of Object.entries(pDef.pontos || {})) {
+      pontos[nomePt] = {
+        x: Math.round(avaliarExpressao(coords.x)),
+        y: Math.round(avaliarExpressao(coords.y)),
+      };
+      ordem.push(nomePt);
+    }
+
+    const peca = {
+      nome: pDef.nome || `PEÇA ${idx + 1}`,
+      pontos,
+      margem,
+      pathContorno: "",
+      pathPence: "",
+      linhaAuxiliar: {},
+      linhaFio: {},
+      labelPos: {},
+      recalcularPath() {
+        const pts = ordem.map((k) => this.pontos[k]);
+        if (pts.length === 0) return;
+        this.pathContorno =
+          pts
+            .map((pt, i) => `${i === 0 ? "M" : "L"} ${pt.x} ${pt.y}`)
+            .join(" ") + " Z";
+        const xs = pts.map((p) => p.x);
+        const ys = pts.map((p) => p.y);
+        const minX = Math.min(...xs),
+          maxX = Math.max(...xs);
+        const minY = Math.min(...ys),
+          maxY = Math.max(...ys);
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        this.linhaAuxiliar = {
+          x1: minX,
+          y1: minY + (maxY - minY) * 0.25,
+          x2: maxX,
+          y2: minY + (maxY - minY) * 0.25,
+        };
+        this.linhaFio = { x: cx, y1: minY + 25, y2: maxY - 25 };
+        this.labelPos = { x: cx, y: cy };
+      },
+    };
+    peca.recalcularPath();
+    return peca;
+  });
+
+  return {
+    pecas,
+    resumo:
+      receita.resumo ||
+      `Molde Dinâmico (${pecas.length} peça(s) gerada(s) do catálogo)`,
   };
 }
