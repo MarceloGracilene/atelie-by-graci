@@ -409,3 +409,191 @@ body.modo-regua-ativo .btn-help {
 .logo-brand:hover .linha-costura {
   stroke-dashoffset: 84;
 }
+/* Modal de Prévia Virtual no Manequim */
+.previa-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  z-index: 999;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.previa-overlay.ativo {
+  display: flex;
+}
+
+.previa-card {
+  background: #f5f0eb;
+  width: 100%;
+  max-width: 440px;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.previa-aviso {
+  background: #18181b;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+}
+
+.previa-palco {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.etiquetas-folga {
+  position: absolute;
+  right: 4px;
+  top: 45px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 5;
+}
+
+.tag-folga {
+  background: #ffffff;
+  border: 1.5px solid #16a34a;
+  color: #14532d;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  white-space: nowrap;
+}
+
+.tag-folga.alerta {
+  border-color: #ea580c;
+  color: #9a3412;
+}
+
+.previa-angulos {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-angulo {
+  background: #ffffff;
+  border: 1px solid #d6d3d1;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: #1c1917;
+  transition: all 0.2s;
+}
+
+.btn-angulo.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+/* Overlay de Carregamento — Maquininha Costurando */
+.loader-costura-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.loader-costura-overlay.ativo {
+  display: flex;
+}
+
+.maquina-svg .agulha {
+  animation: costurarAgulha 0.28s infinite alternate ease-in-out;
+}
+
+.maquina-svg .volante {
+  transform-origin: 108px 46px;
+  animation: girarVolante 0.6s infinite linear;
+}
+
+.maquina-svg .ponto-linha {
+  stroke-dasharray: 6 4;
+  animation: correrPonto 0.5s infinite linear;
+}
+
+@keyframes costurarAgulha {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes girarVolante {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes correrPonto {
+  0% {
+    stroke-dashoffset: 20;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+/* Modo Projetor de Mesa (Alto Contraste para Corte Direto no Tecido) */
+body.modo-projetor .cad-area {
+  background: #09090b !important;
+}
+
+body.modo-projetor #cad-grid {
+  opacity: 0.14;
+}
+
+body.modo-projetor .cad-toolbar {
+  background: rgba(24, 24, 27, 0.92);
+  border-color: #3f3f46;
+}
+
+body.modo-projetor .tool-btn {
+  color: #f4f4f5;
+}
+
+body.modo-projetor .tool-btn.active {
+  background: #facc15;
+  color: #09090b;
+  border-color: #fde047;
+}
+
+body.modo-projetor #zoom-level {
+  color: #facc15;
+  font-weight: 800;
+}
