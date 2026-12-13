@@ -102,18 +102,27 @@ app.post("/api/admin/categorias", async (req, res) => {
 
 // 5. Cadastrar ou atualizar molde no catálogo do PostgreSQL
 app.post("/api/admin/moldes", async (req, res) => {
-  const { senha, categoria_id, codigo, nome, arquivo_motor, campos } = req.body;
+  const {
+    senha,
+    categoria_id,
+    codigo,
+    nome,
+    arquivo_motor,
+    campos,
+    parametros_padrao,
+  } = req.body;
   if (senha !== SENHA_ADMIN)
     return res.status(401).json({ erro: "Senha de administrador incorreta." });
   try {
     const result = await pool.query(
-      `INSERT INTO moldes (categoria_id, codigo, nome, arquivo_motor, campos, ativo)
-       VALUES ($1, $2, $3, $4, $5::jsonb, TRUE)
+      `INSERT INTO moldes (categoria_id, codigo, nome, arquivo_motor, campos, parametros_padrao, ativo)
+       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, TRUE)
        ON CONFLICT (codigo) DO UPDATE SET
          categoria_id = EXCLUDED.categoria_id,
          nome = EXCLUDED.nome,
          arquivo_motor = EXCLUDED.arquivo_motor,
          campos = EXCLUDED.campos,
+         parametros_padrao = EXCLUDED.parametros_padrao,
          ativo = TRUE
        RETURNING *`,
       [
@@ -122,6 +131,7 @@ app.post("/api/admin/moldes", async (req, res) => {
         nome.trim(),
         arquivo_motor,
         JSON.stringify(campos),
+        JSON.stringify(parametros_padrao || {}),
       ],
     );
     res.json(result.rows[0]);

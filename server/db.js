@@ -62,6 +62,12 @@ async function inicializarBanco() {
     await pool.query(
       `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS parametros JSONB DEFAULT '{}';`,
     );
+    await pool.query(
+      `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS receita_json JSONB DEFAULT NULL;`,
+    );
+    await pool.query(
+      `ALTER TABLE moldes ADD COLUMN IF NOT EXISTS parametros_padrao JSONB DEFAULT '{}';`,
+    );
 
     // 1. Cria as 7 categorias oficiais
     const categoriasIniciais = [
