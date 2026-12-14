@@ -199,18 +199,23 @@ body {
 }
 
 .cad-toolbar {
-  left: 8px;
-  right: 8px;
-  top: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 5;
 }
-
-.cad-toolbar .tool-btn {
-  padding: 5px 7px;
-  font-size: 0.74rem;
+.toolbar-linha {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .tool-btn {
@@ -637,9 +642,6 @@ body.modo-projetor #zoom-level {
   color: #facc15;
   font-weight: 800;
 }
-.legenda-mobile-bar {
-  display: none;
-}
 
 @media (max-width: 768px) {
   body {
@@ -666,28 +668,49 @@ body.modo-projetor #zoom-level {
     min-height: 0;
   }
 
-  .legenda-mobile-bar {
-    position: fixed;
-    bottom: 62px;
-    left: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    color: #334155;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    z-index: 20;
-  }
-
   .mobile-nav {
     position: static;
     display: flex;
     flex-shrink: 0;
+  }
+
+  .cad-toolbar {
+    left: 8px;
+    right: 8px;
+    top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .toolbar-linha {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cad-toolbar .tool-btn {
+    flex: 1;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.72rem;
+    padding: 5px 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .cad-toolbar .tool-btn.active {
+    background: #fce7f3;
+    border-color: #fbcfe8;
+  }
+
+  #zoom-level {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0 4px;
+    white-space: nowrap;
   }
 }
