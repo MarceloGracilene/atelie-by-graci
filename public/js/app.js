@@ -548,7 +548,57 @@ function desenharNoSVG(pecas, grades = []) {
 function desenharLegendaTecnica() {
   const bbox = layerMoldes.getBBox();
   if (!bbox || bbox.width === 0) return;
-  if (document.body.classList.contains("modo-projetor")) {
+
+  const emProjetor = document.body.classList.contains("modo-projetor");
+  const legX = bbox.x;
+  const legY = bbox.y + bbox.height + 24;
+  const legW = Math.max(430, bbox.width);
+
+  const gLeg = document.createElementNS(SVG_NS, "g");
+  gLeg.setAttribute("id", "legenda-tecnica-svg");
+
+  const fundo = document.createElementNS(SVG_NS, "rect");
+  fundo.setAttribute("x", legX);
+  fundo.setAttribute("y", legY);
+  fundo.setAttribute("width", legW);
+  fundo.setAttribute("height", "64");
+  fundo.setAttribute("rx", "8");
+  fundo.setAttribute("fill", emProjetor ? "#18181b" : "#f8fafc");
+  fundo.setAttribute("stroke", emProjetor ? "#3f3f46" : "#cbd5e1");
+  fundo.setAttribute("stroke-width", "1.5");
+  gLeg.appendChild(fundo);
+
+  const itens = [
+    {
+      cor: emProjetor ? "#ffffff" : "#be185d",
+      texto:
+        "━━ Linha Contínua Rosa: Costura (Linha líquida) + Pences internas",
+    },
+    {
+      cor: emProjetor ? "#facc15" : "#f43f5e",
+      texto:
+        "█ Faixa Externa Clara: Margem de Costura (Onde cortar com a tesoura)",
+    },
+    {
+      cor: "#0284c7",
+      texto: "↕ Linha Azul (FIO): Sentido do Fio do Tecido (Paralelo à ourela)",
+    },
+  ];
+
+  itens.forEach((item, i) => {
+    const t = document.createElementNS(SVG_NS, "text");
+    t.setAttribute("x", legX + 14);
+    t.setAttribute("y", legY + 20 + i * 16);
+    t.setAttribute("font-size", "11");
+    t.setAttribute("font-weight", "600");
+    t.setAttribute("fill", item.cor);
+    t.textContent = item.texto;
+    gLeg.appendChild(t);
+  });
+
+  layerMoldes.appendChild(gLeg);
+
+  if (emProjetor) {
     layerMoldes.querySelectorAll("path").forEach((p) => {
       if (p.getAttribute("stroke") === "#be185d") {
         p.setAttribute("stroke", "#ffffff");
@@ -594,53 +644,8 @@ function desenharLegendaTecnica() {
   } else {
     layerMoldes.removeAttribute("transform");
   }
-
-  const legX = bbox.x;
-  const legY = bbox.y + bbox.height + 25;
-
-  const gLeg = document.createElementNS(SVG_NS, "g");
-
-  const fundo = document.createElementNS(SVG_NS, "rect");
-  fundo.setAttribute("x", legX);
-  fundo.setAttribute("y", legY);
-  fundo.setAttribute("width", "430");
-  fundo.setAttribute("height", "58");
-  fundo.setAttribute("rx", "6");
-  fundo.setAttribute("fill", "#f8fafc");
-  fundo.setAttribute("stroke", "#cbd5e1");
-  fundo.setAttribute("stroke-width", "1");
-  gLeg.appendChild(fundo);
-
-  const itens = [
-    {
-      cor: "#be185d",
-      texto:
-        "━━ Linha Contínua Rosa: Costura (Linha líquida) + Pences internas",
-    },
-    {
-      cor: "#f43f5e",
-      texto:
-        "█ Faixa Externa Clara: Margem de Costura (Onde cortar com a tesoura)",
-    },
-    {
-      cor: "#0284c7",
-      texto: "↕ Linha Azul (FIO): Sentido do Fio do Tecido (Paralelo à ourela)",
-    },
-  ];
-
-  itens.forEach((item, i) => {
-    const t = document.createElementNS(SVG_NS, "text");
-    t.setAttribute("x", legX + 12);
-    t.setAttribute("y", legY + 18 + i * 15);
-    t.setAttribute("font-size", "10");
-    t.setAttribute("font-weight", "600");
-    t.setAttribute("fill", item.cor);
-    t.textContent = item.texto;
-    gLeg.appendChild(t);
-  });
-
-  layerMoldes.appendChild(gLeg);
 }
+
 function enquadrarMoldeNaTela() {
   const bbox = layerMoldes.getBBox();
   if (!bbox || bbox.width === 0) return;
@@ -739,12 +744,9 @@ function ativarAbaMobile(targetId) {
     .forEach((p) => p.classList.remove("active"));
   document.querySelector(`[data-target="${targetId}"]`).classList.add("active");
   document.getElementById(targetId).classList.add("active");
-  if (
-    targetId === "panel-cad" &&
-    !document.body.classList.contains("modo-projetor")
-  ) {
+  if (targetId === "panel-cad") {
     requestAnimationFrame(() => {
-      enquadrarMoldeNaTela();
+      atualizarMolde();
     });
   }
 }
